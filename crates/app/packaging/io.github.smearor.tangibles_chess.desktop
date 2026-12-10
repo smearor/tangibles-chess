@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Tangibles Chess
+GenericName=Chess
+GenericName[de]=Schach
+Comment=Tabletop chess with multi-touch or tangible pieces on the Smearor smart desk
+Comment[de]=Tisch-Schach mit Multitouch oder tangiblen Figuren auf dem Smearor Smart Desk
+Exec=tangibles-chess
+TryExec=tangibles-chess
+Icon=io.github.smearor.tangibles_chess
+Terminal=false
+Categories=Game;BoardGame;
+Keywords=chess;board;strategy;table;tangible;multi-touch;
+Keywords[de]=schach;brettspiel;strategie;tisch;multitouch;
+StartupNotify=true
+StartupWMClass=io.github.smearor.tangibles_chess

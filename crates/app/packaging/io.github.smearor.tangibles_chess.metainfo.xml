@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.smearor.tangibles_chess</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Tangibles Chess</name>
+  <summary>Tabletop chess for the Smearor smart desk</summary>
+  <summary xml:lang="de">Tisch-Schach für den Smearor Smart Desk</summary>
+  <description>
+    <p>
+      Tangibles Chess brings the classic board game to the Smearor
+      smart desk: move pieces with multi-touch or with tangible
+      figures recognized by the detection daemon. The board rotates
+      freely, with dual-facing controls for two players on opposite
+      sides of the table.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.smearor.tangibles_chess.desktop</launchable>
+  <url type="homepage">https://smearor.io/</url>
+  <url type="bugtracker">https://github.com/smearor/tangibles-chess/issues</url>
+  <developer id="io.smearor">
+    <name>Smearor</name>
+  </developer>
+  <categories>
+    <category>Game</category>
+    <category>BoardGame</category>
+  </categories>
+  <releases>
+    <release version="0.1.0" date="2026-12-10"/>
+  </releases>
+  <content_rating type="oars-1.0"/>
+</component>
