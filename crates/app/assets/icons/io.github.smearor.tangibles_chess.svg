@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Tangibles Chess</title>
+  <desc>Top-down view of a chess board on the Smearor smart desk with a white rook standing on it.</desc>
+  <defs>
+    <linearGradient id="dark-square" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b3a63"/>
+      <stop offset="1" stop-color="#0e2140"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="0.5" cy="0.42" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="0.6" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.18"/>
+    </radialGradient>
+    <clipPath id="board-clip">
+      <rect x="56" y="56" width="400" height="400" rx="48"/>
+    </clipPath>
+  </defs>
+
+  <!-- Icon backdrop -->
+  <rect width="512" height="512" rx="112" fill="#050812"/>
+
+  <!-- Board frame -->
+  <rect x="56" y="56" width="400" height="400" rx="48" fill="url(#dark-square)" stroke="#d9e6ff" stroke-width="9"/>
+
+  <!-- Light squares (8x8, 50 px each, clipped to the rounded board) -->
+  <g clip-path="url(#board-clip)" fill="#d9e6ff">
+    <rect x="106" y="56" width="50" height="50"/>
+    <rect x="206" y="56" width="50" height="50"/>
+    <rect x="306" y="56" width="50" height="50"/>
+    <rect x="406" y="56" width="50" height="50"/>
+    <rect x="56" y="106" width="50" height="50"/>
+    <rect x="156" y="106" width="50" height="50"/>
+    <rect x="256" y="106" width="50" height="50"/>
+    <rect x="356" y="106" width="50" height="50"/>
+    <rect x="106" y="156" width="50" height="50"/>
+    <rect x="206" y="156" width="50" height="50"/>
+    <rect x="306" y="156" width="50" height="50"/>
+    <rect x="406" y="156" width="50" height="50"/>
+    <rect x="56" y="206" width="50" height="50"/>
+    <rect x="156" y="206" width="50" height="50"/>
+    <rect x="256" y="206" width="50" height="50"/>
+    <rect x="356" y="206" width="50" height="50"/>
+    <rect x="106" y="256" width="50" height="50"/>
+    <rect x="206" y="256" width="50" height="50"/>
+    <rect x="306" y="256" width="50" height="50"/>
+    <rect x="406" y="256" width="50" height="50"/>
+    <rect x="56" y="306" width="50" height="50"/>
+    <rect x="156" y="306" width="50" height="50"/>
+    <rect x="256" y="306" width="50" height="50"/>
+    <rect x="356" y="306" width="50" height="50"/>
+    <rect x="106" y="356" width="50" height="50"/>
+    <rect x="206" y="356" width="50" height="50"/>
+    <rect x="306" y="356" width="50" height="50"/>
+    <rect x="406" y="356" width="50" height="50"/>
+    <rect x="56" y="406" width="50" height="50"/>
+    <rect x="156" y="406" width="50" height="50"/>
+    <rect x="256" y="406" width="50" height="50"/>
+    <rect x="356" y="406" width="50" height="50"/>
+  </g>
+
+  <!-- Celestial-blue ring behind the rook -->
+  <circle cx="256" cy="256" r="118" fill="none" stroke="#00a1e4" stroke-width="22"/>
+
+  <!-- Mexican-pink rook -->
+  <g fill="#dc0073" stroke="#8f004b" stroke-width="4">
+    <path d="M196 180 L196 144 L234 144 L234 162 L247 162 L247 144 L265 144 L265 162 L278 162 L278 144 L316 144 L316 180 Z"/>
+    <rect x="204" y="180" width="104" height="20" rx="4"/>
+    <path d="M216 200 L204 312 L308 312 L296 200 Z"/>
+    <rect x="188" y="312" width="136" height="24" rx="6"/>
+    <rect x="176" y="336" width="160" height="28" rx="10"/>
+  </g>
+
+  <!-- Vignette -->
+  <rect width="512" height="512" rx="112" fill="url(#vignette)"/>
+</svg>
