@@ -19,7 +19,7 @@ multi-touch or with tangible figures recognized by the detection
 daemon. The board rotates freely, with dual-facing controls for two
 players on opposite sides of the table."""
 assets = [
-    ["../../target/release/tangibles-chess", "usr/bin/tangibles-chess", "755"],
+    ["target/release/tangibles-chess", "usr/bin/tangibles-chess", "755"],
     ["assets/icons/io.github.smearor.tangibles_chess.svg", "usr/share/icons/hicolor/scalable/apps/io.github.smearor.tangibles_chess.svg", "644"],
     ["packaging/io.github.smearor.tangibles_chess.desktop", "usr/share/applications/io.github.smearor.tangibles_chess.desktop", "644"],
     ["packaging/io.github.smearor.tangibles_chess.metainfo.xml", "usr/share/metainfo/io.github.smearor.tangibles_chess.metainfo.xml", "644"],
