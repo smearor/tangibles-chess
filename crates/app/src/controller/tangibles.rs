@@ -20,17 +20,18 @@ use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
 use tangible_objects_model::ContactCount;
-use tangible_objects_model::FieldSet;
 use tangible_objects_model::TouchPoint;
 use tangibles_chess_config::TangibleMode;
 use tangibles_chess_material::Side;
 use tangibles_chess_moves::GamePhase;
 use tangibles_chess_tangibles::BoardRectMm;
 use tangibles_chess_tangibles::CapSide;
+use tangibles_chess_tangibles::DaemonError;
 use tangibles_chess_tangibles::FieldEvent;
 use tangibles_chess_tangibles::FieldEventKind;
 use tangibles_chess_tangibles::FieldName;
 use tangibles_chess_tangibles::FieldSetBuilder;
+use tangibles_chess_tangibles::FieldSets;
 use tangibles_chess_tangibles::GraphQlSource;
 use tangibles_chess_tangibles::InferenceOutput;
 use tangibles_chess_tangibles::MockSource;
@@ -123,12 +124,19 @@ impl GameController {
                 return ControlFlow::Break;
             };
             let source = source.clone();
-            let spec = controller_ref.build_field_set(&source);
+            let sets = controller_ref.build_field_sets(&source);
             let result = controller_ref.host.as_ref().map(|host| {
                 // A previous registration (stale session, re-register
                 // after rotation) would collide on the set name.
                 let _ = host.unregister(&source);
-                host.register(&source, &spec)
+                host.register(&source, &sets.board)?;
+                // The fullscreen passthrough set is best-effort: without
+                // it taps outside the chess fields keep their one-frame
+                // withholding, nothing else breaks.
+                if let Err(err) = host.register(&source, &sets.touch) {
+                    warn!("passthrough set registration failed: {err}");
+                }
+                Ok::<(), DaemonError>(())
             });
             match result {
                 Some(Ok(())) => {
@@ -161,16 +169,19 @@ impl GameController {
         });
     }
 
-    /// Computes the board rect in screen millimeters and builds the
-    /// field set registration.
-    fn build_field_set(&mut self, source: &GraphQlSource) -> FieldSet {
+    /// Computes the board rect in screen millimeters and builds both
+    /// registrations: the chess occupancy set and the fullscreen
+    /// `passthrough` set that lets taps outside the field coverage
+    /// reach the app without the engine's frame-1 withholding.
+    fn build_field_sets(&mut self, source: &GraphQlSource) -> FieldSets {
         // Window size in screen mm comes from the device calibration;
         // the board rect in mm is the rendered board rect scaled by
         // mm-per-pixel of the panel. The px denominator is the monitor
         // geometry - the app runs fullscreen on the desk surface - not
         // the widget size, which can lag behind layout or diverge.
         let Some(host) = &self.host else {
-            return FieldSetBuilder::new((0.0, 0.0, 100.0), (100.0, 100.0)).build();
+            let builder = FieldSetBuilder::new((0.0, 0.0, 100.0), (100.0, 100.0));
+            return builder.build_all();
         };
         let info = host.device_info(source).unwrap_or_default();
         let surface_mm = info.surface_mm().map(SurfaceMm::from).unwrap_or(SurfaceMm::FALLBACK);
@@ -198,7 +209,8 @@ impl GameController {
             surface_mm.x,
             surface_mm.y
         );
-        FieldSetBuilder::new(self.board_mm, surface_mm).build()
+        let builder = FieldSetBuilder::new(self.board_mm, surface_mm);
+        builder.build_all()
     }
 
     /// The monitor's geometry that hosts our surface - the panel the

@@ -5,6 +5,7 @@ use std::rc::Rc;
 use gtk4::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
+use smearor_commons_color::PaletteDefinition;
 use tangibles_chess_config::BoardTheme;
 use tangibles_chess_config::CommitMode;
 use tangibles_chess_config::GameConfig;
@@ -268,26 +269,14 @@ impl SetupScreen {
         });
         group.add(&input.row);
 
-        // Board theme: one preview button per material.
-        group.add(
-            &Self::picker_row(
-                ctx,
-                &l10n.msg("setup-theme-label"),
-                vec![
-                    (BoardTheme::WalnutMaple, l10n.msg("setup-theme-walnut"), setup_preview::theme_preview(BoardTheme::WalnutMaple)),
-                    (BoardTheme::Slate, l10n.msg("setup-theme-slate"), setup_preview::theme_preview(BoardTheme::Slate)),
-                    (
-                        BoardTheme::TournamentGreen,
-                        l10n.msg("setup-theme-felt"),
-                        setup_preview::theme_preview(BoardTheme::TournamentGreen),
-                    ),
-                    (BoardTheme::Marble, l10n.msg("setup-theme-marble"), setup_preview::theme_preview(BoardTheme::Marble)),
-                ],
-                |config| config.theme,
-                |config, theme| config.theme = theme,
-            )
-            .row,
-        );
+        // Board theme: one preview button per material. `slots()`
+        // enumerates every declared theme - a new variant without a
+        // Fluent key fails to compile at `BoardTheme::l10n_key`.
+        let themes = BoardTheme::slots()
+            .iter()
+            .map(|theme| (*theme, l10n.msg(theme.l10n_key()), setup_preview::theme_preview(*theme)))
+            .collect();
+        group.add(&Self::picker_row(ctx, &l10n.msg("setup-theme-label"), themes, |config| config.theme, |config, theme| config.theme = theme).row);
 
         // White's edge. The labels are viewer-relative: "near edge" means
         // the edge in front of whoever reads this card copy - physical

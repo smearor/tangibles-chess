@@ -3184,6 +3184,7 @@ name = "tangibles-chess-config"
 version = "0.1.0"
 dependencies = [
  "serde",
+ "smearor-commons-color",
  "tangibles-chess-geometry",
 ]
 

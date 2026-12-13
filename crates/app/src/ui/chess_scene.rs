@@ -4,10 +4,11 @@ use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use gtk4::GestureClick;
+use gtk4::glib;
 use gtk4::graphene;
 use gtk4::prelude::*;
 use gtk4::subclass::prelude::*;
-use gtk4::{GestureClick, glib};
 use shakmaty::Chess;
 use shakmaty::Position;
 use shakmaty::Square;
@@ -135,9 +136,13 @@ const DIAGNOSTIC: Color<f64> = Color::<f64>::new(0.95, 0.3, 0.2);
 /// All input arrives already un-rotated in scene coordinates.
 mod imp {
     use super::*;
-    use cairo::{Matrix, Operator, SurfacePattern};
+    use cairo::Matrix;
+    use cairo::Operator;
+    use cairo::SurfacePattern;
+    use gtk4::IconLookupFlags;
+    use gtk4::IconPaintable;
+    use gtk4::Orientation;
     use gtk4::TextDirection;
-    use gtk4::{IconLookupFlags, IconPaintable, Orientation};
 
     /// Implementation state of [`ChessScene`].
     #[derive(Default)]

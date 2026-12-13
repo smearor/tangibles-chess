@@ -18,6 +18,7 @@ mod daemon_error;
 mod field_event;
 mod field_name;
 mod field_set_builder;
+mod field_sets;
 mod graphql_source;
 mod inference_output;
 mod layout;
@@ -41,6 +42,7 @@ pub use field_event::FieldEvent;
 pub use field_event::FieldEventKind;
 pub use field_name::FieldName;
 pub use field_set_builder::FieldSetBuilder;
+pub use field_sets::FieldSets;
 pub use graphql_source::GraphQlSource;
 pub use inference_output::InferenceOutput;
 pub use layout::Layout;
@@ -57,5 +59,9 @@ pub use zone_action::ZoneAction;
 
 /// Field set name registered with the daemon for chess.
 pub const FIELD_SET_NAME: &str = "chess";
+/// Passthrough field set name - covers the whole surface so taps
+/// outside the chess fields reach the app without withholding
+/// (FIELD_SET_PASSTHROUGH.md).
+pub const TOUCH_SET_NAME: &str = "chess-touch";
 /// Owner name used for daemon registrations of this app.
 pub const REGISTRATION_OWNER: &str = "tangibles-chess";

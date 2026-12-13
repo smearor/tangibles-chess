@@ -104,8 +104,17 @@ impl TangibleSource for GraphQlSource {
     }
 
     async fn unregister(&self) -> Result<(), DaemonError> {
-        self.client.unregister_field_set(&FieldSetName::new(crate::FIELD_SET_NAME)).await?;
-        Ok(())
+        // Both sets this app registers - the chess occupancy set and
+        // the fullscreen passthrough set (FIELD_SET_PASSTHROUGH.md).
+        // Each unregister is attempted even when the other fails, so a
+        // stale set never keeps the next registration from colliding.
+        let mut result = Ok(());
+        for name in [crate::FIELD_SET_NAME, crate::TOUCH_SET_NAME] {
+            if let Err(err) = self.client.unregister_field_set(&FieldSetName::new(name)).await {
+                result = Err(err.into());
+            }
+        }
+        result
     }
 }
 

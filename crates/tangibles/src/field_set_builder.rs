@@ -1,4 +1,5 @@
 use crate::BoardRectMm;
+use crate::FieldSets;
 use crate::Layout;
 use crate::SurfaceMm;
 use crate::TableEdge;
@@ -7,9 +8,11 @@ use smearor_commons_geometry::Rect;
 use smearor_commons_geometry::Vec2;
 use tangible_objects_model::Field;
 use tangible_objects_model::FieldName;
+use tangible_objects_model::FieldPolicy;
 use tangible_objects_model::FieldSet;
 use tangible_objects_model::FieldSetName;
 use tangible_objects_model::FrameCount;
+use tangible_objects_model::Shape;
 use tangibles_chess_geometry::BOARD_GRID;
 
 /// Builds the chess [`FieldSet`] from board geometry in screen
@@ -39,7 +42,7 @@ impl FieldSetBuilder {
     fn field(name: impl std::fmt::Display, rect: Rect<Millimeters>) -> Field {
         Field {
             name: FieldName::new(name.to_string()),
-            region: rect.into(),
+            shape: Shape::Rect(rect.into()),
         }
     }
 
@@ -65,6 +68,36 @@ impl FieldSetBuilder {
             fields,
             suppress: true,
             enabled: true,
+            policy: FieldPolicy::Suppress,
+        }
+    }
+
+    /// Both sets: the board suppress set plus the fullscreen
+    /// passthrough set.
+    pub fn build_all(&self) -> FieldSets {
+        FieldSets {
+            board: self.build(),
+            touch: self.touch_set(),
+        }
+    }
+
+    /// A fullscreen `passthrough` set covering the whole surface.
+    ///
+    /// Registered alongside [`Self::build`]: the chess fields win the
+    /// overlap (suppression has priority over passthrough), while taps
+    /// on panels and menus outside the field coverage flow to the app
+    /// without the engine's frame-1 withholding
+    /// (FIELD_SET_PASSTHROUGH.md). The single `surface` field keeps
+    /// occupancy reporting trivially consistent.
+    pub fn touch_set(&self) -> FieldSet {
+        FieldSet {
+            name: FieldSetName::new(crate::TOUCH_SET_NAME),
+            window: None,
+            stability: FrameCount::new(2),
+            fields: vec![Self::field("surface", Rect::new(Vec2::new(0.0, 0.0), self.window_mm.0))],
+            suppress: false,
+            enabled: true,
+            policy: FieldPolicy::Passthrough,
         }
     }
 
@@ -201,6 +234,15 @@ fn rect_mm(min: Vec2<Millimeters>, max: Vec2<Millimeters>) -> Rect<Millimeters> 
 #[cfg(test)]
 mod tests {
     use super::FieldSetBuilder;
+    use tangible_objects_model::Field;
+    use tangible_objects_model::FieldPolicy;
+    use tangible_objects_model::Region;
+
+    /// The bounding region of a field's shape - every field built
+    /// here is a rect, so the bounds are the shape itself.
+    fn bounds(field: &Field) -> Region {
+        field.shape.bounding_region()
+    }
 
     #[test]
     fn builds_70_fields_with_board_cells_and_parking() {
@@ -211,11 +253,11 @@ mod tests {
         assert!(set.is_disjoint());
         assert_eq!(set.fields.len(), 84);
         let f0 = set.fields.iter().find(|f| f.name.as_str() == "f0").expect("f0");
-        assert_eq!(f0.region.x_min.as_f64(), 80.0);
-        assert_eq!(f0.region.y_min.as_f64(), 80.0);
+        assert_eq!(bounds(f0).x_min.as_f64(), 80.0);
+        assert_eq!(bounds(f0).y_min.as_f64(), 80.0);
         let f63 = set.fields.iter().find(|f| f.name.as_str() == "f63").expect("f63");
-        assert_eq!(f63.region.x_max.as_f64(), 720.0);
-        assert_eq!(f63.region.y_max.as_f64(), 720.0);
+        assert_eq!(bounds(f63).x_max.as_f64(), 720.0);
+        assert_eq!(bounds(f63).y_max.as_f64(), 720.0);
         for name in ["btn-south", "btn-north", "tray-south", "tray-north"] {
             assert!(set.fields.iter().any(|f| f.name.as_str() == name), "missing {name}");
         }
@@ -226,10 +268,10 @@ mod tests {
             }
         }
         let west3 = set.fields.iter().find(|f| f.name.as_str() == "cap-west-3").expect("cap-west-3");
-        assert_eq!(west3.region.x_min.as_f64(), 0.0);
-        assert_eq!(west3.region.x_max.as_f64(), 80.0);
-        assert_eq!(west3.region.y_min.as_f64(), 320.0);
-        assert_eq!(west3.region.y_max.as_f64(), 400.0);
+        assert_eq!(bounds(west3).x_min.as_f64(), 0.0);
+        assert_eq!(bounds(west3).x_max.as_f64(), 80.0);
+        assert_eq!(bounds(west3).y_min.as_f64(), 320.0);
+        assert_eq!(bounds(west3).y_max.as_f64(), 400.0);
     }
 
     #[test]
@@ -253,8 +295,8 @@ mod tests {
         let set = FieldSetBuilder::new((0.0, 0.0, 800.0), (800.0, 800.0)).build();
         assert!(set.is_disjoint());
         let tray = set.fields.iter().find(|f| f.name.as_str() == "tray-south").expect("tray");
-        assert_eq!(tray.region.y_min.as_f64(), 800.0);
-        assert_eq!(tray.region.y_max.as_f64(), 800.0);
+        assert_eq!(bounds(tray).y_min.as_f64(), 800.0);
+        assert_eq!(bounds(tray).y_max.as_f64(), 800.0);
     }
 
     #[test]
@@ -266,8 +308,26 @@ mod tests {
         assert!(set.is_disjoint());
         let west: Vec<_> = set.fields.iter().filter(|f| f.name.as_str().starts_with("cap-west")).collect();
         for pair in west.windows(2) {
-            assert_eq!(pair[0].region.y_max.as_f64(), pair[1].region.y_min.as_f64(), "{} vs {}", pair[0].name, pair[1].name);
+            assert_eq!(bounds(pair[0]).y_max.as_f64(), bounds(pair[1]).y_min.as_f64(), "{} vs {}", pair[0].name, pair[1].name);
         }
+    }
+
+    #[test]
+    fn touch_set_covers_the_surface_as_passthrough() {
+        // The fullscreen passthrough set: one `surface` field, no
+        // suppression - taps flow to the app while the chess fields
+        // keep suppressing their overlapping area.
+        let set = FieldSetBuilder::new((80.0, 80.0, 640.0), (800.0, 700.0)).touch_set();
+        assert_eq!(set.name.as_str(), "chess-touch");
+        assert_eq!(set.policy, FieldPolicy::Passthrough);
+        assert!(!set.suppress);
+        assert!(set.is_disjoint());
+        assert_eq!(set.fields.len(), 1);
+        let surface = bounds(&set.fields[0]);
+        assert_eq!(surface.x_min.as_f64(), 0.0);
+        assert_eq!(surface.y_min.as_f64(), 0.0);
+        assert_eq!(surface.x_max.as_f64(), 800.0);
+        assert_eq!(surface.y_max.as_f64(), 700.0);
     }
 
     #[test]
@@ -277,6 +337,6 @@ mod tests {
         let set = FieldSetBuilder::new((10.0, 5.0, 900.0), (800.0, 400.0)).build();
         assert!(set.is_disjoint());
         let f63 = set.fields.iter().find(|f| f.name.as_str() == "f63").expect("f63");
-        assert!(f63.region.y_max.as_f64() <= 400.0);
+        assert!(bounds(f63).y_max.as_f64() <= 400.0);
     }
 }
