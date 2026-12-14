@@ -3,19 +3,14 @@
 use crate::CapSide;
 use crate::TableEdge;
 
-/// A named zone of the chess field set: confirm strips, captured
-/// trays and single parking cells. `Display` produces the daemon
-/// field name.
+/// A named zone of the chess field set: confirm strips and single
+/// parking cells. `Display` produces the daemon field name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Zone {
     /// South-side confirm zone (`btn-south`).
     BtnSouth,
     /// North-side confirm zone (`btn-north`).
     BtnNorth,
-    /// South-side captured tray (`tray-south`).
-    TraySouth,
-    /// North-side captured tray (`tray-north`).
-    TrayNorth,
     /// One captured-piece parking cell (`cap-{west|east}-{row}`).
     Cap {
         /// Which side's strip the cell belongs to.
@@ -30,8 +25,8 @@ impl Zone {
     /// map to their side).
     pub fn edge(self) -> TableEdge {
         match self {
-            Self::BtnSouth | Self::TraySouth => TableEdge::South,
-            Self::BtnNorth | Self::TrayNorth => TableEdge::North,
+            Self::BtnSouth => TableEdge::South,
+            Self::BtnNorth => TableEdge::North,
             Self::Cap { side: CapSide::West, .. } => TableEdge::West,
             Self::Cap { side: CapSide::East, .. } => TableEdge::East,
         }
@@ -43,8 +38,6 @@ impl std::fmt::Display for Zone {
         match self {
             Self::BtnSouth => f.write_str("btn-south"),
             Self::BtnNorth => f.write_str("btn-north"),
-            Self::TraySouth => f.write_str("tray-south"),
-            Self::TrayNorth => f.write_str("tray-north"),
             Self::Cap { side, row } => write!(f, "{}-{row}", side.prefix()),
         }
     }
@@ -57,8 +50,6 @@ impl std::str::FromStr for Zone {
         match name {
             "btn-south" => return Ok(Self::BtnSouth),
             "btn-north" => return Ok(Self::BtnNorth),
-            "tray-south" => return Ok(Self::TraySouth),
-            "tray-north" => return Ok(Self::TrayNorth),
             _ => {}
         }
         if let Some((side, row)) = CapSide::parse_field(name) {
@@ -79,8 +70,6 @@ mod tests {
         for zone in [
             Zone::BtnSouth,
             Zone::BtnNorth,
-            Zone::TraySouth,
-            Zone::TrayNorth,
             Zone::Cap { side: CapSide::West, row: 0 },
             Zone::Cap { side: CapSide::East, row: 7 },
         ] {

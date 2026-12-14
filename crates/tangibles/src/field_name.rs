@@ -7,7 +7,7 @@ use tangibles_chess_geometry::FieldIndex;
 use crate::Zone;
 
 /// The name of one field in the registered `chess` field set: a board
-/// square field (`f0`..`f63`) or a zone (`btn-*`, `tray-*`, `cap-*`).
+/// square field (`f0`..`f63`) or a zone (`btn-*`, `cap-*`).
 ///
 /// Names the chess field set does not define keep their raw string in
 /// [`FieldName::Unknown`] so decoding never fails on foreign field
@@ -16,9 +16,9 @@ use crate::Zone;
 pub enum FieldName {
     /// A board field (`f{index}`).
     Board(FieldIndex),
-    /// A zone field (`btn-*`, `tray-*`, `cap-{side}-{row}`).
+    /// A zone field (`btn-*`, `cap-{side}-{row}`).
     Zone(Zone),
-    /// A name outside the `f*`/`btn-*`/`tray-*`/`cap-*` vocabulary.
+    /// A name outside the `f*`/`btn-*`/`cap-*` vocabulary.
     Unknown(String),
 }
 
@@ -72,7 +72,7 @@ mod tests {
 
     #[test]
     fn display_round_trips_known_names() {
-        for name in ["f7", "btn-north", "tray-south", "cap-east-7"] {
+        for name in ["f7", "btn-north", "cap-west-0", "cap-east-7"] {
             assert_eq!(FieldName::from(name).to_string(), name);
         }
     }

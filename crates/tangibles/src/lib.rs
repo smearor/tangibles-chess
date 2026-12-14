@@ -5,8 +5,8 @@
 //! probe) and derives chess moves from marker placements.
 //!
 //! Field names are screen-position identifiers (`f0`..`f63`, row-major
-//! from the board rectangle's top-left screen corner, plus action and
-//! tray zones). `BoardGeometry` permutes them onto logical chess squares
+//! from the board rectangle's top-left screen corner, plus `btn-*` and
+//! `cap-*` zones). `BoardGeometry` permutes them onto logical chess squares
 //! through the current board orientation, because the field set is
 //! screen-fixed while the rendered board rotates.
 

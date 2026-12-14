@@ -31,7 +31,7 @@ pub struct FieldEvent {
     pub kind: FieldEventKind,
     /// Field-set name (`chess` for ours).
     pub field_set: Option<String>,
-    /// The affected field (board `f*`, zone `btn-*`/`tray-*`/`cap-*`,
+    /// The affected field (board `f*`, zone `btn-*`/`cap-*`,
     /// or an unrecognised name kept raw).
     pub field: Option<FieldName>,
     /// Debounced contact count for `FieldCountChanged`.

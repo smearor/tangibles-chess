@@ -59,7 +59,7 @@ position exactly on the registered `f*` fields.
 
 - Daemon integration against the `--replay` fixture, then the real
   panel: registration accepted (disjoint set), handshake, inference,
-  trays, commit zones
+  parking cells, commit zones
 - Manual tabletop checks: rotation 0/90/180/270°, touch accuracy,
   both-edge readability
 

@@ -17,7 +17,7 @@ pub enum InferenceOutput {
     /// A marker was lifted and returned to the same square - the
     /// in-air piece is released without a move.
     Cancelled,
-    /// A zone (`btn-*`/`tray-*`) event became a player action.
+    /// A zone (`btn-*`/`cap-*`) event became a player action.
     Zone(ZoneAction),
     /// The event does not fit the move protocol (double lift, stacking,
     /// stray marker) - surfaced for the discrepancy/anomaly display.

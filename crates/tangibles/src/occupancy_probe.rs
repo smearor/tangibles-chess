@@ -19,7 +19,7 @@ use crate::Zone;
 pub struct OccupancyProbe {
     /// Occupied board fields (screen order).
     occupied: BTreeSet<FieldIndex>,
-    /// Occupied zone fields (`btn-*`, `tray-*`, `cap-*`).
+    /// Occupied zone fields (`btn-*`, `cap-*`).
     occupied_zones: BTreeSet<Zone>,
     /// Live contact count per board field (diagnostics overlay).
     counts: BTreeMap<FieldIndex, ContactCount>,

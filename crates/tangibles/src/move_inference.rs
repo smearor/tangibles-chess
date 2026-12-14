@@ -224,7 +224,6 @@ impl MoveInference {
     fn on_zone(&mut self, zone: Zone, event: &FieldEvent, position: &Chess) -> Vec<InferenceOutput> {
         match zone {
             zone @ (Zone::BtnSouth | Zone::BtnNorth) => self.on_confirm_zone(zone.edge(), event, position),
-            zone @ (Zone::TraySouth | Zone::TrayNorth) => self.on_tray(zone.edge(), event),
             Zone::Cap { side, row } => Self::on_cap_cell(side, row, event),
         }
     }
@@ -257,34 +256,6 @@ impl MoveInference {
             None => outputs.push(Anomaly::ConfirmWithoutPending.into()),
         }
         outputs
-    }
-
-    /// Tray occupancy changes are reported as captured-material counts.
-    fn on_tray(&self, edge: TableEdge, event: &FieldEvent) -> Vec<InferenceOutput> {
-        match event.kind {
-            FieldEventKind::FieldPlaced => vec![
-                ZoneAction::TrayCount {
-                    edge,
-                    count: ContactCount::from(1u32),
-                }
-                .into(),
-            ],
-            FieldEventKind::FieldLifted => vec![
-                ZoneAction::TrayCount {
-                    edge,
-                    count: ContactCount::from(0u32),
-                }
-                .into(),
-            ],
-            FieldEventKind::FieldCountChanged => vec![
-                ZoneAction::TrayCount {
-                    edge,
-                    count: event.count.unwrap_or_default(),
-                }
-                .into(),
-            ],
-            FieldEventKind::Lagged | FieldEventKind::Other => Vec::new(),
-        }
     }
 }
 

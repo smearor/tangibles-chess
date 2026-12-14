@@ -23,8 +23,9 @@ On game start the app registers a field set via `registerFieldSet`:
   indices to logical squares through the current orientation.
 - `btn-south` / `btn-north` - action zones next to the board used as
   physical confirm/clock buttons.
-- `tray-south` / `tray-north` - captured-piece trays; occupancy counts as
-  material taken off the board.
+- `cap-west-0..7` / `cap-east-0..7` - parking cells beside the board for
+  captured pieces; the strips between board and player edge stay
+  field-free so the player panels there remain touchable.
 
 ## Markers
 

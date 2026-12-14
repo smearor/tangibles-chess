@@ -7,7 +7,7 @@ use smearor_commons_geometry::Vec2;
 /// Derived build geometry: the board clamped into the surface, the
 /// cell size and the confirm-zone depth scaled to it (half a square
 /// fits a resting figure - ~40mm on an 80mm cell - without eating the
-/// whole tray strip). All values in screen millimeters.
+/// whole free strip). All values in screen millimeters.
 pub struct Layout {
     /// Board top-left corner.
     pub board: Vec2<Millimeters>,

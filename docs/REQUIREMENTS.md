@@ -45,9 +45,9 @@ docs should reference them. Status markers: ✅ done, 🟡 partial,
   chess square — `BoardGeometry` maps index→square under the current
   orientation.
 - **Zones**: non-board fields `btn-south`, `btn-north` (confirm),
-  `tray-south`, `tray-north` (captured-piece count), plus the parking
-  strips `cap-west-0..7` and `cap-east-0..7` (per-cell occupancy for
-  the rendered captured pieces beside the board).
+  plus the parking strips `cap-west-0..7` and `cap-east-0..7`
+  (per-cell occupancy for the rendered captured pieces beside the
+  board).
 - **Handshake**: the physical-placement phase before a tangible game
   starts — on by default, can be disabled via `require_placement`
   (debug aid for incomplete physical setups).
@@ -118,7 +118,7 @@ docs should reference them. Status markers: ✅ done, 🟡 partial,
   and `Lifetime::Session`; unregistered on cleanup. ✅
 - **FR-TAN-4** Geometry: `FieldSetBuilder` emits 64 board cells
   (absolute screen-mm rects from device calibration + rendered board
-  rect) + zones (`btn-*`, `tray-*`, and `cap-*` parking cells where the
+  rect) + zones (`btn-*` and `cap-*` parking cells where the
   surface has room); the set must satisfy `FieldSet::is_disjoint()` (the
   daemon rejects overlapping fields — enforced in tests). ✅
 - **FR-TAN-5** `deviceInfo` supplies mm-per-pixel calibration; missing
@@ -144,9 +144,9 @@ docs should reference them. Status markers: ✅ done, 🟡 partial,
   `PendingIntent`/`MoveIntent` split, mover-edge commit, takeback
   cancel, pending highlight + prompt (fix documented in
   `docs/bugs/on-confirm-zone-commit-order.md`)
-- **FR-TAN-12** Tray zones (`tray-*`) count captured pieces per side;
-  `cap-*` parking cells track occupancy and render the captured pieces
-  beside the board. ✅
+- **FR-TAN-12** `cap-*` parking cells track occupancy and render the
+  captured pieces beside the board; the player-edge strips stay
+  field-free so the panels there remain touchable. ✅
 - **FR-TAN-13** Anomalies (unexpected lift/place, extra contact, foreign
   field) produce `InferenceOutput::Anomaly` events, surface in the UI
   and trigger occupancy resync; the game must never silently corrupt
@@ -211,9 +211,8 @@ docs should reference them. Status markers: ✅ done, 🟡 partial,
   check highlight, last-move trail, lifted/ghost pieces, ceremony
   states, missing/foreign markers, optional piece glyphs. ✅
 - **FR-UI-8** Player panels on both edges: name/color, turn indicator,
-  clock display, captured-material tray display, action
-  buttons (resign, draw, undo, rotate) with icon-set icons. ✅ — tray
-  count label + `cap-*` parking strips render captured pieces;
+  clock display, action buttons (resign, draw, undo, rotate) with
+  icon-set icons. ✅ — `cap-*` parking strips render captured pieces;
   per-edge serif clock display (FR-ENG-3)
 - **FR-UI-9** **Score sheets** on both long edges, each upright to its
   player (notation in SAN); clicking a ply seeks the replay cursor in
@@ -247,8 +246,8 @@ docs should reference them. Status markers: ✅ done, 🟡 partial,
 - **FR-ART-2** Material themes `BoardTheme { WalnutMaple, Slate,
   TournamentGreen }` — wood-inlay look, engraved-edge coordinates,
   serif clocks, leather/wood panels; selectable + persisted. ✅ 3 themes
-- **FR-ART-3** Score sheet styled like a physical scoresheet; captured
-  trays double as physical zones (FR-TAN-12). ✅ — parking strips hold
+- **FR-ART-3** Score sheet styled like a physical scoresheet; parking
+  strips double as physical zones (FR-TAN-12). ✅ — parking strips hold
   the physical captured pieces next to their rendered counterparts
 - **FR-ART-4** Sound character: soft wooden knock on place, deeper
   strike on capture; distinct check/promotion/game-end/error cues. ⬜ M3 —
@@ -368,7 +367,7 @@ data MIT/Apache, Cuernavaca OFL — recorded in NOTICE).
   accuracy, both-edge readability. ⬜
 - **V-4** Daemon integration against `--replay` fixture, then real
   hardware: registration accepted (disjoint set), handshake, inference,
-  trays, commit zones. ⬜ M2
+  parking cells, commit zones. ⬜ M2
 - **V-5** Daemon offline → app still starts; tangible modes disabled;
   `NoTangibles` fully functional. ✅
 

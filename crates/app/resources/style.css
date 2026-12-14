@@ -43,12 +43,6 @@
     box-shadow: 0 0 0 3px @accent_color;
 }
 
-.captured-tray {
-    font-size: 22px;
-    min-width: 220px;
-    opacity: 0.8;
-}
-
 /* Chess clock (FR-ENG-3) - serif face per the art direction, wide
    enough that the countdown never resizes the panel. */
 .clock-label {

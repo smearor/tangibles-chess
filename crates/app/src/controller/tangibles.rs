@@ -19,7 +19,6 @@ use smearor_commons_geometry::WidgetSizeExt;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
-use tangible_objects_model::ContactCount;
 use tangible_objects_model::TouchPoint;
 use tangibles_chess_config::TangibleMode;
 use tangibles_chess_material::Side;
@@ -37,7 +36,6 @@ use tangibles_chess_tangibles::InferenceOutput;
 use tangibles_chess_tangibles::MockSource;
 use tangibles_chess_tangibles::PlacementStatus;
 use tangibles_chess_tangibles::SurfaceMm;
-use tangibles_chess_tangibles::TableEdge;
 use tangibles_chess_tangibles::TangibleSource;
 use tangibles_chess_tangibles::ZoneAction;
 use tracing::info;
@@ -377,9 +375,6 @@ impl GameController {
                     });
                 }
                 InferenceOutput::Zone(ZoneAction::ConfirmMove { .. }) => {}
-                InferenceOutput::Zone(ZoneAction::TrayCount { edge, count }) => {
-                    self.update_tray(edge, count);
-                }
                 InferenceOutput::Zone(ZoneAction::CapCell { side, row, occupied }) => {
                     match side {
                         CapSide::West => self.parked_west.set_occupied(row as usize, occupied),
@@ -541,16 +536,6 @@ impl GameController {
                 self.parked_east.set_occupied(row, true);
             }
         }
-    }
-
-    /// Updates the captured-material label for a tray zone.
-    fn update_tray(&self, edge: TableEdge, count: ContactCount) {
-        let panel = if edge == self.geometry.white_edge() {
-            &self.screen.surface.white_panel
-        } else {
-            &self.screen.surface.black_panel
-        };
-        panel.set_captured(&count.to_string());
     }
 
     /// Legal targets of a square, cached helper for the scene.

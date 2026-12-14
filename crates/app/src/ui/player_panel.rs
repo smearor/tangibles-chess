@@ -4,18 +4,16 @@ use gtk4::prelude::*;
 use tangibles_chess_icons::icon_names;
 use tangibles_chess_material::Side;
 
-/// Per-player edge panel: name, captured-material tray display and the
-/// action buttons (undo, draw offer, resign).
+/// Per-player edge panel: the action buttons (undo, draw offer,
+/// resign) and the chess clock.
 ///
 /// North panels are shown upside down via a nested `RotationWidget` in
 /// `TabletopSurface`; callbacks drive the shared `GameController`, so
 /// both panel instances act identically.
 pub struct PlayerPanel {
-    /// The panel (centered control buttons, captured tray overlaid at
-    /// the left edge; the chess clock closes the button row).
-    pub widget: gtk4::Overlay,
-    /// Captured-material glyphs/text.
-    captured: gtk4::Label,
+    /// The panel (centered control buttons; the chess clock closes the
+    /// button row).
+    pub widget: gtk4::Box,
     /// Chess-clock display at the panel's right edge (FR-ENG-3);
     /// hidden for untimed games.
     clock: gtk4::Label,
@@ -57,19 +55,14 @@ impl PlayerPanel {
     /// A panel for `side` bound to `actions`/`l10n` texts. The panel's
     /// background takes the player's color instead of a name label.
     pub fn new(side: Side, actions: &PanelActions, l10n: &crate::l10n::L10n) -> Self {
-        // Overlay instead of a box: the buttons sit at the panel's true
-        // center and the captured tray floats at the left edge, so the
-        // panel stays only as wide as the button row instead of
-        // spilling past the screen edge.
-        let widget = gtk4::Overlay::new();
+        // The centered button row keeps the panel only as wide as its
+        // controls instead of spilling past the screen edge.
+        let widget = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
         widget.add_css_class("player-panel");
         widget.add_css_class(side.css_class());
         widget.set_halign(gtk4::Align::Center);
         widget.set_margin_start(24);
         widget.set_margin_end(24);
-
-        let captured = gtk4::Label::new(None);
-        captured.add_css_class("captured-tray");
 
         let buttons = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
         let undo = Self::control_button(icon_names::TCH_UNDO_SYMBOLIC, &l10n.msg("game-undo"));
@@ -131,17 +124,10 @@ impl PlayerPanel {
         buttons.append(&clock);
 
         buttons.set_halign(gtk4::Align::Center);
-        widget.set_child(Some(&buttons));
-        captured.set_halign(gtk4::Align::Start);
-        captured.set_valign(gtk4::Align::Center);
-        // The tray floats over the left edge of the button row - it
-        // must not swallow clicks destined for the buttons beneath.
-        captured.set_can_target(false);
-        widget.add_overlay(&captured);
+        widget.append(&buttons);
 
         Self {
             widget,
-            captured,
             clock,
             undo,
             redo,
@@ -189,11 +175,6 @@ impl PlayerPanel {
         self.draw.set_visible(!in_replay);
         self.resign.set_visible(!in_replay);
         self.exit_replay.set_visible(in_replay);
-    }
-
-    /// Updates the captured-material display (e.g. `♟♟♞` or counts).
-    pub fn set_captured(&self, text: &str) {
-        self.captured.set_text(text);
     }
 
     /// Updates the chess-clock display: `running` highlights the side

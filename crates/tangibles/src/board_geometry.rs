@@ -15,7 +15,7 @@ pub struct BoardGeometry {
     /// Current render orientation of the board surface.
     orientation: BoardOrientation,
     /// Physical edge where the white player sits (used to decide which
-    /// `btn-*`/`tray-*` zone belongs to whom).
+    /// `btn-*` zone belongs to whom).
     white_edge: TableEdge,
 }
 
