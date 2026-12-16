@@ -1,9 +1,9 @@
 //! The kind of a chess piece.
 
+use crate::Side;
 use serde::Deserialize;
 use serde::Serialize;
-
-use crate::Side;
+use smearor_commons_i18n::HasL10nKey;
 
 /// The kind of a chess piece - the domain spelling used in move
 /// requests, notices and icon names instead of `shakmaty::Role`.
@@ -102,6 +102,19 @@ impl From<shakmaty::Role> for Role {
             shakmaty::Role::Rook => Self::Rook,
             shakmaty::Role::Queen => Self::Queen,
             shakmaty::Role::King => Self::King,
+        }
+    }
+}
+
+impl HasL10nKey for Role {
+    fn l10n_key(&self) -> &str {
+        match self {
+            Self::Pawn => "piece-pawn",
+            Self::Knight => "piece-knight",
+            Self::Bishop => "piece-bishop",
+            Self::Rook => "piece-rook",
+            Self::Queen => "piece-queen",
+            Self::King => "piece-king",
         }
     }
 }

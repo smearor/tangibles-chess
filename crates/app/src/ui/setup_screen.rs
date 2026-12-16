@@ -2,10 +2,27 @@ use std::cell::Cell;
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use gtk4::Align;
+use gtk4::Button;
+use gtk4::DrawingArea;
+use gtk4::Image;
+use gtk4::Justification;
+use gtk4::Label;
+use gtk4::Orientation;
+use gtk4::Switch;
+use gtk4::ToggleButton;
+use gtk4::Widget;
+use gtk4::Window;
 use gtk4::prelude::*;
 use libadwaita as adw;
+use libadwaita::PreferencesRow;
 use libadwaita::prelude::*;
 use smearor_commons_color::PaletteDefinition;
+use smearor_commons_i18n::HasL10nKey;
+use smearor_commons_i18n::L10nLoader;
+use smearor_commons_i18n::LabelI18nExt;
+use smearor_commons_i18n::WidgetI18nExt;
+use smearor_commons_i18n::fl;
 use tangibles_chess_config::BoardTheme;
 use tangibles_chess_config::CommitMode;
 use tangibles_chess_config::GameConfig;
@@ -17,6 +34,7 @@ use tangibles_chess_icons::icon_names;
 use tangibles_chess_session::SavedGame;
 
 use crate::l10n::L10n;
+use crate::labels::Labels;
 use crate::ui::dual_facing_row::DualFacingRow;
 use crate::ui::dual_facing_row::Facing;
 use crate::ui::setup_preview;
@@ -178,9 +196,7 @@ impl SetupScreen {
         // can fix the daemon/geometry instead of wondering why the
         // handshake never completes.
         if let Some(reason) = crate::registration_failure::take() {
-            let mut args = fluent::FluentArgs::new();
-            args.set("reason", reason);
-            let banner = adw::Banner::new(&ctx.l10n.msg_args("setup-registration-failed", &args));
+            let banner = adw::Banner::new(&fl!(ctx.l10n, Labels::SetupRegistrationFailed, reason = reason));
             banner.set_revealed(true);
             row.widget.prepend(&banner);
         }
@@ -220,11 +236,11 @@ impl SetupScreen {
     }
 
     /// One facing half of the setup card.
-    fn build_card(facing: Facing, ctx: &SetupContext) -> gtk4::Widget {
+    fn build_card(facing: Facing, ctx: &SetupContext) -> Widget {
         let l10n = &ctx.l10n;
-        let card = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
-        card.set_halign(gtk4::Align::Center);
-        card.set_valign(gtk4::Align::Center);
+        let card = gtk4::Box::new(Orientation::Vertical, 0);
+        card.set_halign(Align::Center);
+        card.set_valign(Align::Center);
         card.set_vexpand(true);
         card.add_css_class("setup-card");
 
@@ -236,21 +252,21 @@ impl SetupScreen {
         // when the daemon is unreachable.
         let input = Self::picker_row(
             ctx,
-            &l10n.msg("setup-mode-label"),
+            Labels::SetupModeLabel,
             vec![
                 (
                     TangibleMode::NoTangibles,
-                    l10n.msg("setup-mode-touch"),
+                    fl!(l10n, TangibleMode::NoTangibles),
                     setup_preview::input_preview(TangibleMode::NoTangibles),
                 ),
                 (
                     TangibleMode::TangiblesRendered,
-                    l10n.msg("setup-mode-tangibles-rendered"),
+                    fl!(l10n, TangibleMode::TangiblesRendered),
                     setup_preview::input_preview(TangibleMode::TangiblesRendered),
                 ),
                 (
                     TangibleMode::Tangibles,
-                    l10n.msg("setup-mode-tangibles"),
+                    fl!(l10n, TangibleMode::Tangibles),
                     setup_preview::input_preview(TangibleMode::Tangibles),
                 ),
             ],
@@ -271,12 +287,12 @@ impl SetupScreen {
 
         // Board theme: one preview button per material. `slots()`
         // enumerates every declared theme - a new variant without a
-        // Fluent key fails to compile at `BoardTheme::l10n_key`.
+        // Fluent key fails to compile at `BoardTheme`'s `HasL10nKey` impl.
         let themes = BoardTheme::slots()
             .iter()
-            .map(|theme| (*theme, l10n.msg(theme.l10n_key()), setup_preview::theme_preview(*theme)))
+            .map(|theme| (*theme, fl!(l10n, theme), setup_preview::theme_preview(*theme)))
             .collect();
-        group.add(&Self::picker_row(ctx, &l10n.msg("setup-theme-label"), themes, |config| config.theme, |config, theme| config.theme = theme).row);
+        group.add(&Self::picker_row(ctx, Labels::SetupThemeLabel, themes, |config| config.theme, |config, theme| config.theme = theme).row);
 
         // White's edge. The labels are viewer-relative: "near edge" means
         // the edge in front of whoever reads this card copy - physical
@@ -288,10 +304,10 @@ impl SetupScreen {
         group.add(
             &Self::picker_row(
                 ctx,
-                &l10n.msg("setup-orientation-label"),
+                Labels::SetupOrientationLabel,
                 vec![
-                    (near, l10n.msg("setup-edge-south"), setup_preview::orientation_preview(true)),
-                    (far, l10n.msg("setup-edge-north"), setup_preview::orientation_preview(false)),
+                    (near, fl!(l10n, Labels::SetupEdgeSouth), setup_preview::orientation_preview(true)),
+                    (far, fl!(l10n, Labels::SetupEdgeNorth), setup_preview::orientation_preview(false)),
                 ],
                 |config| config.orientation,
                 |config, orientation| config.orientation = orientation,
@@ -304,12 +320,12 @@ impl SetupScreen {
         // `btn-*` marker zone) - greyed out for touch-only games.
         let commit = Self::picker_row(
             ctx,
-            &l10n.msg("setup-commit-label"),
+            Labels::SetupCommitLabel,
             vec![
-                (CommitMode::OnPlace, l10n.msg("setup-commit-place"), setup_preview::commit_preview(CommitMode::OnPlace)),
+                (CommitMode::OnPlace, fl!(l10n, CommitMode::OnPlace), setup_preview::commit_preview(CommitMode::OnPlace)),
                 (
                     CommitMode::OnConfirmZone,
-                    l10n.msg("setup-commit-zone"),
+                    fl!(l10n, CommitMode::OnConfirmZone),
                     setup_preview::commit_preview(CommitMode::OnConfirmZone),
                 ),
             ],
@@ -318,7 +334,7 @@ impl SetupScreen {
         );
         ctx.sync.register({
             let row = commit.row.clone();
-            let buttons: Vec<gtk4::ToggleButton> = commit.buttons.iter().map(|(_, button)| button.clone()).collect();
+            let buttons: Vec<ToggleButton> = commit.buttons.iter().map(|(_, button)| button.clone()).collect();
             move |config| {
                 let usable = config.tangible_mode.uses_tangibles();
                 row.set_sensitive(usable);
@@ -333,11 +349,11 @@ impl SetupScreen {
         // now - the human always sits at the white edge).
         let opponent = Self::picker_row(
             ctx,
-            &l10n.msg("setup-opponent-label"),
+            Labels::SetupOpponentLabel,
             vec![
-                (OpponentKind::Human, l10n.msg("setup-human"), setup_preview::opponent_preview(OpponentKind::Human)),
-                (OpponentKind::Engine, l10n.msg("setup-engine"), setup_preview::opponent_preview(OpponentKind::Engine)),
-                (OpponentKind::Agent, l10n.msg("setup-agent"), setup_preview::opponent_preview(OpponentKind::Agent)),
+                (OpponentKind::Human, fl!(l10n, OpponentKind::Human), setup_preview::opponent_preview(OpponentKind::Human)),
+                (OpponentKind::Engine, fl!(l10n, OpponentKind::Engine), setup_preview::opponent_preview(OpponentKind::Engine)),
+                (OpponentKind::Agent, fl!(l10n, OpponentKind::Agent), setup_preview::opponent_preview(OpponentKind::Agent)),
             ],
             |config| config.black,
             |config, kind| config.black = kind,
@@ -354,9 +370,9 @@ impl SetupScreen {
         group.add(
             &Self::picker_row(
                 ctx,
-                &l10n.msg("setup-clock-label"),
+                Labels::SetupClockLabel,
                 vec![
-                    (None, l10n.msg("setup-clock-off"), setup_preview::clock_preview(None)),
+                    (None, fl!(l10n, Labels::SetupClockOff), setup_preview::clock_preview(None)),
                     option(300, 0),
                     option(600, 0),
                     option(600, 5),
@@ -369,15 +385,15 @@ impl SetupScreen {
         );
 
         // Placement handshake and sound in one row.
-        let toggles = adw::PreferencesRow::new();
-        let toggles_content = gtk4::Box::new(gtk4::Orientation::Horizontal, 24);
+        let toggles = PreferencesRow::new();
+        let toggles_content = gtk4::Box::new(Orientation::Horizontal, 24);
         toggles_content.add_css_class("setup-switch-row");
-        let (handshake_cell, handshake_switch) = Self::switch_cell(&l10n.msg("setup-handshake-label"));
-        handshake_cell.set_tooltip_text(Some(&l10n.msg("setup-handshake-subtitle")));
+        let (handshake_cell, handshake_switch) = Self::switch_cell(l10n, Labels::SetupHandshakeLabel);
+        handshake_cell.set_tooltip_i18n(l10n, Labels::SetupHandshakeSubtitle);
         toggles_content.append(&handshake_cell);
-        let (undo_cell, undo_switch) = Self::switch_cell(&l10n.msg("setup-undo-label"));
+        let (undo_cell, undo_switch) = Self::switch_cell(l10n, Labels::SetupUndoLabel);
         toggles_content.append(&undo_cell);
-        let (sound_cell, sound_switch) = Self::switch_cell(&l10n.msg("setup-sound-label"));
+        let (sound_cell, sound_switch) = Self::switch_cell(l10n, Labels::SetupSoundLabel);
         toggles_content.append(&sound_cell);
         toggles.set_child(Some(&toggles_content));
 
@@ -420,23 +436,23 @@ impl SetupScreen {
 
         // Bottom action row: back to a live game (if any), start,
         // resume (if a saved game exists), quit.
-        let actions = gtk4::Box::new(gtk4::Orientation::Horizontal, 16);
-        actions.set_halign(gtk4::Align::Center);
+        let actions = gtk4::Box::new(Orientation::Horizontal, 16);
+        actions.set_halign(Align::Center);
         actions.set_margin_top(32);
 
-        let back_icon = gtk4::Image::from_icon_name(icon_names::TCH_PLAY_SYMBOLIC);
+        let back_icon = Image::from_icon_name(icon_names::TCH_PLAY_SYMBOLIC);
         back_icon.set_pixel_size(32);
-        let back = gtk4::Button::new();
+        let back = Button::new();
         back.set_child(Some(&back_icon));
         back.add_css_class("pill");
-        back.set_tooltip_text(Some(&l10n.msg("setup-back-to-game")));
+        back.set_tooltip_i18n(l10n, Labels::SetupBackToGame);
         back.set_action_name(Some("win.back-to-game"));
         back.set_size_request(84, 84);
         back.set_visible(false);
         ctx.back_buttons.borrow_mut().push(back.clone());
         actions.append(&back);
 
-        let start = gtk4::Button::builder().label(l10n.msg("setup-start")).build();
+        let start = Button::builder().label(fl!(l10n, Labels::SetupStart)).build();
         start.add_css_class("pill");
         start.add_css_class("suggested-action");
         start.set_size_request(360, 84);
@@ -450,8 +466,13 @@ impl SetupScreen {
         actions.append(&start);
 
         if let Some(saved_game) = ctx.saved.as_ref() {
-            let resume = gtk4::Button::builder()
-                .label(format!("{} – {} {}", l10n.msg("setup-resume"), saved_game.moves.len(), l10n.msg("setup-resume-moves")))
+            let resume = Button::builder()
+                .label(format!(
+                    "{} – {} {}",
+                    fl!(l10n, Labels::SetupResume),
+                    saved_game.moves.len(),
+                    fl!(l10n, Labels::SetupResumeMoves)
+                ))
                 .build();
             resume.add_css_class("pill");
             resume.set_size_request(360, 84);
@@ -463,15 +484,15 @@ impl SetupScreen {
             actions.append(&resume);
         }
 
-        let quit_icon = gtk4::Image::from_icon_name(icon_names::TCH_X_SYMBOLIC);
+        let quit_icon = Image::from_icon_name(icon_names::TCH_X_SYMBOLIC);
         quit_icon.set_pixel_size(32);
-        let quit = gtk4::Button::new();
+        let quit = Button::new();
         quit.set_child(Some(&quit_icon));
         quit.add_css_class("pill");
-        quit.set_tooltip_text(Some(&l10n.msg("setup-quit")));
+        quit.set_tooltip_i18n(l10n, Labels::SetupQuit);
         quit.set_size_request(84, 84);
         quit.connect_clicked(|button| {
-            if let Some(window) = button.root().and_then(|root| root.downcast::<gtk4::Window>().ok()) {
+            if let Some(window) = button.root().and_then(|root| root.downcast::<Window>().ok()) {
                 window.close();
             }
         });
@@ -489,14 +510,14 @@ impl SetupScreen {
     }
 
     /// A label + toggle cell for the combined handshake/sound row.
-    fn switch_cell(label: &str) -> (gtk4::Box, gtk4::Switch) {
-        let cell = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
+    fn switch_cell(l10n: impl L10nLoader, label: impl HasL10nKey) -> (gtk4::Box, Switch) {
+        let cell = gtk4::Box::new(Orientation::Horizontal, 12);
         cell.set_hexpand(true);
-        let text = gtk4::Label::new(Some(label));
+        let text = Label::new_i18n(&l10n, label);
         text.set_xalign(0.0);
         text.set_hexpand(true);
-        let switch = gtk4::Switch::new();
-        switch.set_valign(gtk4::Align::Center);
+        let switch = Switch::new();
+        switch.set_valign(Align::Center);
         cell.append(&text);
         cell.append(&switch);
         (cell, switch)
@@ -508,27 +529,27 @@ impl SetupScreen {
     /// the choice onto both card copies.
     fn picker_row<T: Copy + PartialEq + 'static>(
         ctx: &SetupContext,
-        title: &str,
-        options: Vec<(T, String, gtk4::DrawingArea)>,
+        title: impl HasL10nKey,
+        options: Vec<(T, String, DrawingArea)>,
         get: impl Fn(&GameConfig) -> T + 'static,
         set: impl Fn(&mut GameConfig, T) + 'static,
     ) -> PickerRow<T> {
         let get = Rc::new(get);
         let set = Rc::new(set);
         let row = adw::ActionRow::new();
-        row.set_title(title);
-        let buttons = gtk4::Box::new(gtk4::Orientation::Horizontal, 12);
-        buttons.set_valign(gtk4::Align::Center);
-        let mut leader: Option<gtk4::ToggleButton> = None;
+        row.set_title(&fl!(&ctx.l10n, title));
+        let buttons = gtk4::Box::new(Orientation::Horizontal, 12);
+        buttons.set_valign(Align::Center);
+        let mut leader: Option<ToggleButton> = None;
         let mut picker_buttons = Vec::new();
         for (value, label, preview) in options {
-            let toggle = gtk4::ToggleButton::new();
+            let toggle = ToggleButton::new();
             toggle.add_css_class("setup-option");
-            let cell = gtk4::Box::new(gtk4::Orientation::Vertical, 6);
+            let cell = gtk4::Box::new(Orientation::Vertical, 6);
             cell.append(&preview);
-            let caption = gtk4::Label::new(Some(&label));
+            let caption = Label::new(Some(&label));
             caption.add_css_class("setup-option-caption");
-            caption.set_justify(gtk4::Justification::Center);
+            caption.set_justify(Justification::Center);
             cell.append(&caption);
             toggle.set_child(Some(&cell));
             match &leader {

@@ -1,5 +1,6 @@
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_i18n::HasL10nKey;
 
 /// A rule-based reason a game may end in a draw.
 ///
@@ -21,4 +22,18 @@ pub enum DrawReason {
     Agreement,
     /// The side to move has no legal move and is not in check.
     Stalemate,
+}
+
+impl HasL10nKey for DrawReason {
+    fn l10n_key(&self) -> &str {
+        match self {
+            Self::Stalemate => "game-draw-stalemate",
+            Self::InsufficientMaterial => "game-draw-insufficient",
+            Self::ThreefoldRepetition => "game-draw-threefold",
+            Self::FivefoldRepetition => "game-draw-fivefold",
+            Self::FiftyMoves => "game-draw-fifty-moves",
+            Self::SeventyFiveMoves => "game-draw-seventy-five-moves",
+            Self::Agreement => "game-draw-agreement",
+        }
+    }
 }

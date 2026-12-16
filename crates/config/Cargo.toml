@@ -10,5 +10,6 @@ description = "Game configuration types for tangibles-chess (mode, theme, orient
 
 [dependencies]
 smearor-commons-color.workspace = true
+smearor-commons-i18n.workspace = true
 tangibles-chess-geometry.workspace = true
 serde.workspace = true

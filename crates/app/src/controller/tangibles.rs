@@ -16,6 +16,7 @@ use smearor_commons_geometry::Rect;
 use smearor_commons_geometry::Rectangle;
 use smearor_commons_geometry::Vec2;
 use smearor_commons_geometry::WidgetSizeExt;
+use smearor_commons_i18n::fl;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -44,6 +45,7 @@ use tracing::warn;
 use super::game_controller::GameController;
 use super::registry::with_controller;
 use super::source::Source;
+use crate::labels::Labels;
 use crate::placement_issue::PlacementIssue;
 use crate::playable::Playable;
 use crate::tangible_host::TangibleHost;
@@ -292,7 +294,7 @@ impl GameController {
     /// once this side has nothing left to fix.
     fn placement_line(&self, placed: usize, own_missing: &[Square], status: &PlacementStatus) -> String {
         if own_missing.is_empty() && status.unexpected.is_empty() {
-            return self.l10n.msg("check-ready").to_string();
+            return fl!(self.l10n, Labels::CheckReady);
         }
         let mut parts = vec![format!("{placed}/{}", placed + own_missing.len())];
         let issues = [
@@ -301,9 +303,7 @@ impl GameController {
         ];
         for (issue, square) in issues {
             if let Some(square) = square {
-                let mut args = fluent::FluentArgs::new();
-                args.set("square", square.to_string());
-                parts.push(self.l10n.msg_args(issue.l10n_key(), &args).to_string());
+                parts.push(fl!(self.l10n, issue, square = square.to_string()));
             }
         }
         parts.join(" - ")
@@ -365,7 +365,7 @@ impl GameController {
                     // Display-only intent: the destination glows and the
                     // mover's status line asks for the zone press.
                     self.screen.surface.scene.update(|s| s.pending = Some(request.to));
-                    self.screen.set_instruction(self.session.turn(), &self.l10n.msg("confirm-pending"));
+                    self.screen.set_instruction(self.session.turn(), &fl!(self.l10n, Labels::ConfirmPending));
                 }
                 InferenceOutput::Cancelled => {
                     self.screen.surface.scene.update(|s| {
@@ -384,7 +384,7 @@ impl GameController {
                 }
                 InferenceOutput::Anomaly(reason) => {
                     warn!("board anomaly: {reason}");
-                    self.screen.show_message_for(self.session.turn(), &self.l10n.msg("anomaly-detail"));
+                    self.screen.show_message_for(self.session.turn(), &fl!(self.l10n, Labels::AnomalyDetail));
                     if reason.needs_resync() {
                         // A gesture violation leaves the inference state
                         // untrustworthy: drop the in-flight interpretation

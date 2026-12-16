@@ -724,16 +724,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
-name = "fluent"
-version = "0.17.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8137a6d5a2c50d6b0ebfcb9aaa91a28154e0a70605f112d30cb0cd4a78670477"
-dependencies = [
- "fluent-bundle",
- "unic-langid",
-]
-
-[[package]]
 name = "fluent-bundle"
 version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2873,7 +2863,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 [[package]]
 name = "smearor-commons-animation"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "serde",
  "smearor-commons-geometry",
@@ -2882,7 +2872,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-color"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "cairo-rs",
  "serde",
@@ -2892,7 +2882,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-geometry"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "gtk4",
  "serde",
@@ -2900,9 +2890,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "smearor-commons-i18n"
+version = "0.1.0"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
+dependencies = [
+ "fluent-bundle",
+ "fluent-langneg",
+ "gtk4",
+ "unic-langid",
+]
+
+[[package]]
 name = "smearor-commons-layout"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "serde",
  "smearor-commons-animation",
@@ -2913,7 +2914,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-timing"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "serde",
 ]
@@ -2921,7 +2922,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-xdg"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#fd47195fd04c2c937964ec5a8ff33e2055555289"
+source = "git+https://github.com/smearor/smearor-commons.git#a6f4d0c359fd701d07e811c58c24a15b0b2064fe"
 dependencies = [
  "serde",
  "toml",
@@ -3147,8 +3148,6 @@ dependencies = [
  "async-channel",
  "cairo-rs",
  "clap",
- "fluent",
- "fluent-langneg",
  "fonts-rs-cuernavaca",
  "gdk4",
  "gio",
@@ -3161,6 +3160,7 @@ dependencies = [
  "signal-hook",
  "smearor-commons-color",
  "smearor-commons-geometry",
+ "smearor-commons-i18n",
  "smearor-commons-xdg",
  "smearor-wrot-rotation",
  "tangible-objects-model",
@@ -3179,7 +3179,6 @@ dependencies = [
  "toml",
  "tracing",
  "tracing-subscriber",
- "unic-langid",
 ]
 
 [[package]]
@@ -3188,6 +3187,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "smearor-commons-color",
+ "smearor-commons-i18n",
  "tangibles-chess-geometry",
 ]
 
@@ -3230,6 +3230,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "shakmaty",
+ "smearor-commons-i18n",
 ]
 
 [[package]]
@@ -3259,6 +3260,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "shakmaty",
+ "smearor-commons-i18n",
  "tangibles-chess-material",
  "tangibles-chess-notation",
 ]
@@ -3277,6 +3279,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "shakmaty",
+ "smearor-commons-i18n",
  "tangibles-chess-config",
  "tangibles-chess-material",
  "tangibles-chess-moves",

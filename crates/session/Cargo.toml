@@ -9,6 +9,7 @@ repository.workspace = true
 description = "Game session for tangibles-chess: lifecycle, position stack, outcome and autosave persistence"
 
 [dependencies]
+smearor-commons-i18n.workspace = true
 tangibles-chess-config.workspace = true
 tangibles-chess-material.workspace = true
 tangibles-chess-moves.workspace = true

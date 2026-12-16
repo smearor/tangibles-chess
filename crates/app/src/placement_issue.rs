@@ -1,6 +1,8 @@
 //! Which placement problem a status line part reports - the two
 //! discrepancy kinds of `PlacementStatus`.
 
+use smearor_commons_i18n::HasL10nKey;
+
 /// A placement discrepancy: what is wrong on the board vs. the
 /// position.
 #[derive(Debug, Clone, Copy)]
@@ -13,9 +15,8 @@ pub enum PlacementIssue {
     Unexpected,
 }
 
-impl PlacementIssue {
-    /// The Fluent key for the status line hint.
-    pub fn l10n_key(&self) -> &'static str {
+impl HasL10nKey for PlacementIssue {
+    fn l10n_key(&self) -> &str {
         match self {
             Self::Missing => "check-missing",
             Self::Unexpected => "check-unexpected",

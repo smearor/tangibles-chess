@@ -9,6 +9,7 @@ repository.workspace = true
 description = "Move domain for tangibles-chess: requests, outcomes, projections, plies and game phases"
 
 [dependencies]
+smearor-commons-i18n.workspace = true
 serde.workspace = true
 shakmaty.workspace = true
 tangibles-chess-material.workspace = true

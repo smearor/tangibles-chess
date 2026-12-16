@@ -1,74 +1,22 @@
-use fluent::FluentArgs;
-use fluent::FluentBundle;
-use fluent::FluentResource;
-use fluent_langneg::NegotiationStrategy;
-use fluent_langneg::negotiate_languages;
-use unic_langid::LanguageIdentifier;
+pub use smearor_commons_i18n::L10n;
+use smearor_commons_i18n::LanguageIdentifier;
 
-/// Compile-time embedded Fluent bundles.
+/// Compile-time embedded Fluent bundles - English first (the
+/// fallback that fills gaps), German second.
 const RESOURCES: &[(&str, &str)] = &[
     ("en", include_str!("../../../i18n/en/main.ftl")),
     ("de", include_str!("../../../i18n/de/main.ftl")),
 ];
 
-/// Localization wrapper: negotiates the UI language from `LANGUAGE`/`LANG`
-/// once, then serves message lookups with English fallback.
-pub struct L10n {
-    /// Active Fluent bundle (negotiated locale).
-    bundle: FluentBundle<FluentResource>,
+/// A bundle negotiated from the process locale environment
+/// (`LANGUAGE`/`LANG`), with English fallback.
+pub fn system() -> L10n {
+    L10n::system(RESOURCES)
 }
 
-impl L10n {
-    /// Negotiates from the process locale environment.
-    pub fn system() -> Self {
-        let requested: Vec<LanguageIdentifier> = std::env::var("LANGUAGE")
-            .ok()
-            .map(|l| l.split(':').filter_map(|l| l.parse().ok()).collect())
-            .unwrap_or_default();
-        let supported: Vec<LanguageIdentifier> = RESOURCES.iter().filter_map(|(code, _)| code.parse().ok()).collect();
-        let fallback: LanguageIdentifier = "en".parse().unwrap_or_default();
-        let negotiated = negotiate_languages(&requested, &supported, Some(&fallback), NegotiationStrategy::Filtering);
-        Self::for_locale(negotiated.first().map(|l| (*l).clone()).unwrap_or(fallback))
-    }
-
-    /// A bundle for a concrete locale.
-    pub fn for_locale(locale: LanguageIdentifier) -> Self {
-        let mut bundle = FluentBundle::new(vec![locale.clone()]);
-        let locale_code = locale.to_string();
-        if let Some((_, text)) = RESOURCES.iter().find(|(code, _)| *code == locale_code)
-            && let Ok(resource) = FluentResource::try_new(text.to_string())
-        {
-            let _ = bundle.add_resource(resource);
-        }
-        // English as compile-time fallback for missing keys.
-        if locale_code != "en"
-            && let Some((_, text)) = RESOURCES.iter().find(|(code, _)| *code == "en")
-            && let Ok(resource) = FluentResource::try_new(text.to_string())
-        {
-            bundle.add_resource_overriding(resource);
-        }
-        Self { bundle }
-    }
-
-    /// Looks up a message id; falls back to the id itself when absent.
-    pub fn msg(&self, id: &str) -> String {
-        let mut errors = Vec::new();
-        self.bundle
-            .get_message(id)
-            .and_then(|message| message.value())
-            .map(|pattern| self.bundle.format_pattern(pattern, None, &mut errors).to_string())
-            .unwrap_or_else(|| id.to_string())
-    }
-
-    /// Looks up a message id with arguments.
-    pub fn msg_args(&self, id: &str, args: &FluentArgs) -> String {
-        let mut errors = Vec::new();
-        self.bundle
-            .get_message(id)
-            .and_then(|message| message.value())
-            .map(|pattern| self.bundle.format_pattern(pattern, Some(args), &mut errors).to_string())
-            .unwrap_or_else(|| id.to_string())
-    }
+/// A bundle for a concrete locale.
+pub fn for_locale(locale: LanguageIdentifier) -> L10n {
+    L10n::for_locale(RESOURCES, locale)
 }
 
 #[cfg(test)]
@@ -77,17 +25,25 @@ mod tests {
     use std::path::Path;
     use std::path::PathBuf;
 
-    use super::RESOURCES;
+    use smearor_commons_i18n::HasL10nKey;
 
-    /// Every `l10n.msg`/`l10n.msg_args` literal id in the app sources
-    /// resolves to a Fluent id in each embedded catalog. `msg` falls
-    /// back to the id itself, so a typo otherwise surfaces only as an
-    /// untranslated line at runtime.
+    use super::RESOURCES;
+    use crate::labels::Labels;
+
+    /// Every `Labels` variant and every literal `fl!` id in the app
+    /// sources resolves to a Fluent id in each embedded catalog. `fl!`
+    /// falls back to the key itself, so a typo otherwise surfaces only
+    /// as an untranslated line at runtime.
     #[test]
     fn message_ids_exist_in_every_locale() {
-        for key in literal_msg_ids() {
+        for key in Labels::ALL.iter().map(|label| label.l10n_key().to_string()) {
             for (locale, ftl) in RESOURCES {
-                assert!(ftl_ids(ftl).contains(&key.as_str()), "`{key}` used via l10n.msg but missing in i18n/{locale}/main.ftl");
+                assert!(ftl_ids(ftl).contains(&key.as_str()), "`{key}` declared in Labels but missing in i18n/{locale}/main.ftl");
+            }
+        }
+        for key in literal_fl_ids() {
+            for (locale, ftl) in RESOURCES {
+                assert!(ftl_ids(ftl).contains(&key.as_str()), "`{key}` used via fl! but missing in i18n/{locale}/main.ftl");
             }
         }
     }
@@ -100,9 +56,9 @@ mod tests {
             .collect()
     }
 
-    /// Message ids passed literally to `l10n.msg`/`l10n.msg_args`
-    /// across the app sources.
-    fn literal_msg_ids() -> BTreeSet<String> {
+    /// Message ids passed literally to `fl!` (second argument starting
+    /// with a `"`) across the app sources.
+    fn literal_fl_ids() -> BTreeSet<String> {
         let mut ids = BTreeSet::new();
         for file in rust_files(&Path::new(env!("CARGO_MANIFEST_DIR")).join("src")) {
             // Skip this module: its test names the call sites and would
@@ -113,11 +69,34 @@ mod tests {
             let Ok(source) = std::fs::read_to_string(&file) else {
                 continue;
             };
-            for needle in ["l10n.msg(\"", "l10n.msg_args(\""] {
-                for (index, _) in source.match_indices(needle) {
-                    if let Some(end) = source[index + needle.len()..].find('"') {
-                        ids.insert(source[index + needle.len()..index + needle.len() + end].to_string());
-                    }
+            for (index, _) in source.match_indices("fl!(") {
+                let rest = &source[index + 4..];
+                // Skip the loader argument (up to the first comma not
+                // nested in brackets or parens), then check whether the
+                // id position holds a string literal.
+                let mut depth = 0i32;
+                let comma = rest
+                    .char_indices()
+                    .find(|(_, ch)| match ch {
+                        '(' | '[' | '{' => {
+                            depth += 1;
+                            false
+                        }
+                        ')' | ']' | '}' => {
+                            depth -= 1;
+                            false
+                        }
+                        ',' => depth == 0,
+                        _ => false,
+                    })
+                    .map(|(offset, _)| offset);
+                let Some(comma) = comma else { continue };
+                let id = rest[comma + 1..].trim_start();
+                if !id.starts_with('"') {
+                    continue;
+                }
+                if let Some(end) = id[1..].find('"') {
+                    ids.insert(id[1..1 + end].to_string());
                 }
             }
         }

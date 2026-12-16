@@ -1,5 +1,6 @@
 mod controller;
 mod l10n;
+mod labels;
 mod placement_issue;
 mod playable;
 mod registration_failure;
@@ -13,17 +14,19 @@ mod theme;
 mod ui;
 mod undoable;
 
-use std::rc::Rc;
-
-use gtk4::prelude::*;
-use libadwaita as adw;
-use tracing::warn;
-use tracing_subscriber::EnvFilter;
-use unic_langid::LanguageIdentifier;
-
-use crate::l10n::L10n;
 use crate::settings::AppSettings;
 use crate::ui::app_window::AppWindow;
+use fonts_rs_cuernavaca::Cuernavaca;
+use gdk4::Display;
+use glib::MainContext;
+use gtk4::CssProvider;
+use gtk4::prelude::*;
+use libadwaita as adw;
+use smearor_commons_i18n::LanguageIdentifier;
+use std::rc::Rc;
+use tangibles_chess_icons::TangiblesChessIcons;
+use tracing::warn;
+use tracing_subscriber::EnvFilter;
 
 /// Command-line options.
 #[derive(Debug, clap::Parser)]
@@ -64,23 +67,23 @@ fn main() -> glib::ExitCode {
         .locale
         .as_deref()
         .and_then(|code| code.parse::<LanguageIdentifier>().ok())
-        .map_or_else(L10n::system, L10n::for_locale);
+        .map_or_else(l10n::system, l10n::for_locale);
     let l10n = Rc::new(l10n);
 
     let application = adw::Application::builder().application_id("io.github.smearor.tangibles_chess").build();
 
     application.connect_activate(move |app| {
-        if let Err(err) = tangibles_chess_icons::TangiblesChessIcons::install() {
+        if let Err(err) = TangiblesChessIcons::install() {
             warn!("icon set install failed: {err}");
         }
-        if let Err(err) = fonts_rs_cuernavaca::Cuernavaca::install() {
+        if let Err(err) = Cuernavaca::install() {
             warn!("cuernavaca install failed: {err}");
         }
-        if let Some(display) = gdk4::Display::default() {
-            if let Err(err) = tangibles_chess_icons::TangiblesChessIcons::install_icon_theme(&display) {
+        if let Some(display) = Display::default() {
+            if let Err(err) = TangiblesChessIcons::install_icon_theme(&display) {
                 warn!("icon theme registration failed: {err}");
             }
-            if let Err(err) = fonts_rs_cuernavaca::Cuernavaca::install_icon_theme(&display) {
+            if let Err(err) = Cuernavaca::install_icon_theme(&display) {
                 warn!("cuernavaca icon theme failed: {err}");
             }
         }
@@ -121,7 +124,7 @@ fn install_shutdown_handlers(app: &adw::Application) {
         }
     });
     let app = app.clone();
-    glib::MainContext::default().spawn_local(async move {
+    MainContext::default().spawn_local(async move {
         if rx.recv().await.is_ok() {
             controller::with_controller(|controller| {
                 controller.borrow_mut().release_registrations();
@@ -133,9 +136,9 @@ fn install_shutdown_handlers(app: &adw::Application) {
 
 /// Registers the application stylesheet.
 fn install_css() {
-    let provider = gtk4::CssProvider::new();
+    let provider = CssProvider::new();
     provider.load_from_string(include_str!("../resources/style.css"));
-    if let Some(display) = gdk4::Display::default() {
+    if let Some(display) = Display::default() {
         gtk4::style_context_add_provider_for_display(&display, &provider, gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION);
     }
 }

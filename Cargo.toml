@@ -48,6 +48,7 @@ smearor-wrot-rotation = "0.2"
 # smearor commons (local path until published)
 smearor-commons-color = { git = "https://github.com/smearor/smearor-commons.git", features = ["cairo"] }
 smearor-commons-geometry = { git = "https://github.com/smearor/smearor-commons.git" }
+smearor-commons-i18n = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-commons-xdg = { git = "https://github.com/smearor/smearor-commons.git", features = ["toml"] }
 # icons & fonts (git deps until 0.6 is published)
 fonts-rs-generator = { git = "https://github.com/smearor/fonts-rs.git" }
@@ -56,12 +57,6 @@ fonts-rs-lucide = { git = "https://github.com/smearor/fonts-rs.git" }
 fonts-rs-tabler = { git = "https://github.com/smearor/fonts-rs.git" }
 fonts-rs-cuernavaca = { git = "https://github.com/smearor/fonts-rs.git" }
 phf = "0.14"
-# i18n
-fluent = "0.17"
-# Pin to fluent-bundle 0.16's own line - 0.14 uses a different
-# `LanguageIdentifier` type than the bundle.
-fluent-langneg = "0.13"
-unic-langid = "0.9"
 # tangible-objects daemon (typed GraphQL client, upstream)
 tangible-objects-client = { git = "https://github.com/smearor/tangible-objects-rs.git" }
 tangible-objects-model = { git = "https://github.com/smearor/tangible-objects-rs.git" }
@@ -81,3 +76,4 @@ clap = { version = "4.5", features = ["derive"] }
 opt-level = 3
 lto = true
 strip = "symbols"
+

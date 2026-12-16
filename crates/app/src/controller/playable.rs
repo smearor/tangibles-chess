@@ -2,6 +2,7 @@
 
 use shakmaty::Position;
 use shakmaty::Square;
+use smearor_commons_i18n::fl;
 use tangibles_chess_config::TangibleMode;
 use tangibles_chess_material::Piece;
 use tangibles_chess_material::Role;
@@ -104,7 +105,7 @@ impl Playable for GameController {
             MoveOutcome::Illegal(reason) => {
                 warn!("illegal move rejected: {reason}");
                 self.rejected_move = Some(request);
-                self.screen.show_message_for(self.session.turn(), &self.l10n.msg(reason.l10n_key()));
+                self.screen.show_message_for(self.session.turn(), &fl!(self.l10n, reason));
                 self.flash_illegal(request);
             }
         }

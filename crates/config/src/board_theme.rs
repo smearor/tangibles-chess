@@ -1,4 +1,5 @@
 use smearor_commons_color::palette_definition;
+use smearor_commons_i18n::HasL10nKey;
 
 palette_definition! {
     /// Visual theme of the board material.
@@ -20,9 +21,8 @@ palette_definition! {
     }
 }
 
-impl BoardTheme {
-    /// The Fluent key of the theme's picker label (`i18n/*/main.ftl`).
-    pub fn l10n_key(&self) -> &'static str {
+impl HasL10nKey for BoardTheme {
+    fn l10n_key(&self) -> &str {
         match self {
             Self::WalnutMaple => "setup-theme-walnut",
             Self::Slate => "setup-theme-slate",

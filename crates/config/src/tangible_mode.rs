@@ -1,5 +1,6 @@
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_i18n::HasL10nKey;
 
 /// Input mode of a game: physical markers, markers plus rendering, or
 /// pure touch play.
@@ -26,6 +27,16 @@ impl TangibleMode {
     /// Whether this mode needs the tangible-objects daemon connection.
     pub fn uses_tangibles(self) -> bool {
         !matches!(self, Self::NoTangibles)
+    }
+}
+
+impl HasL10nKey for TangibleMode {
+    fn l10n_key(&self) -> &str {
+        match self {
+            Self::Tangibles => "setup-mode-tangibles",
+            Self::TangiblesRendered => "setup-mode-tangibles-rendered",
+            Self::NoTangibles => "setup-mode-touch",
+        }
     }
 }
 

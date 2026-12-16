@@ -3,6 +3,7 @@
 use serde::Deserialize;
 use serde::Serialize;
 use shakmaty::Color;
+use smearor_commons_i18n::HasL10nKey;
 
 /// One of the two player colors - the domain spelling used on the wire
 /// (`"white"`/`"black"` in saves and MCP arguments) instead of raw
@@ -25,14 +26,6 @@ impl Side {
         match self {
             Self::White => Self::Black,
             Self::Black => Self::White,
-        }
-    }
-
-    /// The Fluent key naming this side (`color-white`/`color-black`).
-    pub fn l10n_key(&self) -> &'static str {
-        match self {
-            Self::White => "color-white",
-            Self::Black => "color-black",
         }
     }
 
@@ -100,6 +93,15 @@ impl From<Color> for Side {
         match color {
             Color::White => Self::White,
             Color::Black => Self::Black,
+        }
+    }
+}
+
+impl HasL10nKey for Side {
+    fn l10n_key(&self) -> &str {
+        match self {
+            Self::White => "color-white",
+            Self::Black => "color-black",
         }
     }
 }

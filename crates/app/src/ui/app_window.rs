@@ -1,10 +1,17 @@
+use gio::SimpleAction;
+use glib::MainContext;
+use gtk4::Stack;
+use gtk4::StackTransitionType;
+use libadwaita as adw;
+use libadwaita::Application;
+use libadwaita::ApplicationWindow;
+use libadwaita::prelude::*;
+use smearor_commons_i18n::fl;
 use std::cell::RefCell;
+use std::net::SocketAddr;
 use std::net::TcpStream;
 use std::rc::Rc;
 use std::time::Duration;
-
-use libadwaita as adw;
-use libadwaita::prelude::*;
 use tangibles_chess_config::GameConfig;
 use tangibles_chess_session::GameSession;
 use tangibles_chess_session::SavedGame;
@@ -15,6 +22,7 @@ use crate::controller::GameController;
 use crate::controller::set_active_controller;
 use crate::controller::with_controller;
 use crate::l10n::L10n;
+use crate::labels::Labels;
 use crate::playable::Playable;
 use crate::replayable::Replayable;
 use crate::rotatable::Rotatable;
@@ -28,23 +36,23 @@ use crate::undoable::Undoable;
 /// The application window: a stack switching between setup and the game.
 pub struct AppWindow {
     /// The GTK window object.
-    pub window: adw::ApplicationWindow,
+    pub window: ApplicationWindow,
 }
 
 impl AppWindow {
     /// Builds the window and wires both screens to the controller.
     /// `mock` replaces the daemon with an injectable `MockSource`;
     /// `mcp_listen` enables the game-domain MCP endpoint.
-    pub fn new(app: &adw::Application, settings: AppSettings, l10n: Rc<L10n>, mock: bool, mcp_listen: Option<std::net::SocketAddr>, diagnostics: bool) -> Self {
-        let window = adw::ApplicationWindow::builder()
+    pub fn new(app: &Application, settings: AppSettings, l10n: Rc<L10n>, mock: bool, mcp_listen: Option<SocketAddr>, diagnostics: bool) -> Self {
+        let window = ApplicationWindow::builder()
             .application(app)
-            .title(l10n.msg("app-title"))
+            .title(fl!(l10n, Labels::AppTitle))
             .default_width(-1)
             .default_height(-1)
             .build();
 
-        let stack = gtk4::Stack::new();
-        stack.set_transition_type(gtk4::StackTransitionType::Crossfade);
+        let stack = Stack::new();
+        stack.set_transition_type(StackTransitionType::Crossfade);
 
         app.set_accels_for_action("win.new-game", &["<Control>n"]);
 
@@ -96,7 +104,7 @@ impl AppWindow {
         // Switching to the setup page does not destroy a running game:
         // its screen stays in the stack and the controller keeps
         // processing tangible input. "back-to-game" returns to it.
-        let new_game = gio::SimpleAction::new("new-game", None);
+        let new_game = SimpleAction::new("new-game", None);
         new_game.connect_activate({
             let stack = stack.clone();
             let setup = setup.clone();
@@ -110,7 +118,7 @@ impl AppWindow {
             }
         });
         window.add_action(&new_game);
-        let back_to_game = gio::SimpleAction::new("back-to-game", None);
+        let back_to_game = SimpleAction::new("back-to-game", None);
         back_to_game.connect_activate({
             let stack = stack.clone();
             move |_, _| {
@@ -119,10 +127,10 @@ impl AppWindow {
             }
         });
         window.add_action(&back_to_game);
-        let replay = gio::SimpleAction::new("replay", None);
+        let replay = SimpleAction::new("replay", None);
         replay.connect_activate(|_, _| with_controller(|controller| controller.borrow_mut().enter_replay()));
         window.add_action(&replay);
-        let screenshot = gio::SimpleAction::new("screenshot", None);
+        let screenshot = SimpleAction::new("screenshot", None);
         screenshot.connect_activate(|_, _| with_controller(|controller| controller.borrow_mut().screenshot()));
         window.add_action(&screenshot);
         app.set_accels_for_action("win.screenshot", &["<Control><Shift>s"]);
@@ -144,9 +152,9 @@ impl AppWindow {
         std::thread::spawn(move || {
             let _ = probe_tx.try_send(probe_endpoint(&daemon_url));
         });
-        glib::MainContext::default().spawn_local(async move {
+        MainContext::default().spawn_local(async move {
             if let Ok(false) = probe_rx.recv().await {
-                setup_probe.set_daemon_available(false, &l10n_probe.msg("daemon-offline"));
+                setup_probe.set_daemon_available(false, &fl!(l10n_probe, Labels::DaemonOffline));
             }
         });
 
@@ -174,7 +182,7 @@ impl AppWindow {
     }
 
     /// Creates the session + screen + controller for a new or resumed game.
-    fn start_game(stack: &gtk4::Stack, config: GameConfig, saved: Option<SavedGame>, mut settings: AppSettings, l10n: Rc<L10n>, mock: bool, diagnostics: bool) {
+    fn start_game(stack: &Stack, config: GameConfig, saved: Option<SavedGame>, mut settings: AppSettings, l10n: Rc<L10n>, mock: bool, diagnostics: bool) {
         settings.last_config = config.clone();
         settings.sound_enabled = config.sound_enabled;
         settings.save();

@@ -1,11 +1,12 @@
 //! `Undoable` on the controller: session undo/redo or replay stepping.
 
-use fluent::FluentArgs;
+use smearor_commons_i18n::fl;
 use tangibles_chess_config::TangibleMode;
 use tangibles_chess_undo::UndoPlan;
 use tangibles_chess_undo::UndoStep;
 
 use super::game_controller::GameController;
+use crate::labels::Labels;
 use crate::replayable::Replayable;
 use crate::undoable::Undoable;
 
@@ -43,18 +44,11 @@ impl GameController {
     /// Localized one-line instruction for a physical `UndoStep`
     /// (`"move e4 back to e2"` / `"restore white pawn on c5"`).
     fn undo_step_text(&self, step: &UndoStep) -> String {
-        let mut args = FluentArgs::new();
         match step {
-            UndoStep::MoveBack { from, to } => {
-                args.set("from", from.to_string());
-                args.set("to", to.to_string());
-                self.l10n.msg_args("undo-step-move", &args).to_string()
-            }
+            UndoStep::MoveBack { from, to } => fl!(self.l10n, Labels::UndoStepMove, from = from.to_string(), to = to.to_string()),
             UndoStep::Restore { square, piece } => {
-                let name = format!("{} {}", self.l10n.msg(piece.side.l10n_key()), self.l10n.msg(piece.role.l10n_key()));
-                args.set("piece", name);
-                args.set("square", square.to_string());
-                self.l10n.msg_args("undo-step-restore", &args).to_string()
+                let name = format!("{} {}", fl!(self.l10n, piece.side), fl!(self.l10n, piece.role));
+                fl!(self.l10n, Labels::UndoStepRestore, piece = name, square = square.to_string())
             }
         }
     }
@@ -88,7 +82,7 @@ impl GameController {
         });
         if status.is_consistent() {
             self.undo_guided = false;
-            self.screen.show_message(&self.l10n.msg("game-undo-done"));
+            self.screen.show_message(&fl!(self.l10n, Labels::GameUndoDone));
         }
     }
 }

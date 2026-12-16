@@ -1,9 +1,9 @@
 //! Scene/panel synchronization and the presentation helpers it needs.
 
-use fluent::FluentArgs;
 use shakmaty::KnownOutcome;
 use shakmaty::Position;
 use shakmaty::Square;
+use smearor_commons_i18n::fl;
 use tangibles_chess_config::GameConfig;
 use tangibles_chess_geometry::BoardOrientation;
 use tangibles_chess_icons::icon_names;
@@ -12,11 +12,11 @@ use tangibles_chess_material::Side;
 use tangibles_chess_moves::GamePhase;
 use tangibles_chess_moves::MoveRequest;
 use tangibles_chess_moves::Ply;
-use tangibles_chess_session::DrawReason;
 use tangibles_chess_tangibles::TableEdge;
 
 use super::game_controller::GameController;
 use super::registry::with_controller;
+use crate::labels::Labels;
 use crate::playable::Playable;
 use crate::ui::confirm_card::ConfirmCard;
 use crate::ui::flash_role::FlashRole;
@@ -77,11 +77,11 @@ impl GameController {
         self.screen.surface.black_sheet.set_active_ply(active_ply);
         let (turn_text, active) = {
             let side = Side::from(position.turn());
-            (self.l10n.msg(side.to_move_key()), side == Side::White)
+            (fl!(self.l10n, side.to_move_key()), side == Side::White)
         };
         if self.session.phase() == GamePhase::Finished {
             if let Some(index) = self.replay_index {
-                let label = format!("{} {}/{}", self.l10n.msg("game-replay"), index, self.session.ply_count());
+                let label = format!("{} {}/{}", fl!(self.l10n, Labels::GameReplay), index, self.session.ply_count());
                 self.screen.set_instruction(Side::White, &label);
                 self.screen.set_instruction(Side::Black, &label);
             } else {
@@ -127,25 +127,17 @@ impl GameController {
         }
         let (text, icon) = match self.session.outcome() {
             Some(KnownOutcome::Decisive { winner }) => {
-                let mut text = self.l10n.msg(Side::from(winner).wins_key());
+                let mut text = fl!(self.l10n, Side::from(winner).wins_key());
                 if self.session.flag_fall().is_some() {
-                    text = format!("{text} — {}", self.l10n.msg("game-wins-on-time"));
+                    text = format!("{text} — {}", fl!(self.l10n, Labels::GameWinsOnTime));
                 }
                 (text, icon_names::TCH_TROPHY_SYMBOLIC)
             }
             Some(KnownOutcome::Draw) => {
                 // The overlay states the draw's rule (stalemate,
                 // repetition, material, agreement, ...) when known.
-                let reason = self.session.draw_reason().map(|reason| match reason {
-                    DrawReason::Stalemate => self.l10n.msg("game-draw-stalemate"),
-                    DrawReason::InsufficientMaterial => self.l10n.msg("game-draw-insufficient"),
-                    DrawReason::ThreefoldRepetition => self.l10n.msg("game-draw-threefold"),
-                    DrawReason::FivefoldRepetition => self.l10n.msg("game-draw-fivefold"),
-                    DrawReason::FiftyMoves => self.l10n.msg("game-draw-fifty-moves"),
-                    DrawReason::SeventyFiveMoves => self.l10n.msg("game-draw-seventy-five-moves"),
-                    DrawReason::Agreement => self.l10n.msg("game-draw-agreement"),
-                });
-                let mut text = self.l10n.msg("game-drawn");
+                let reason = self.session.draw_reason().map(|reason| fl!(self.l10n, reason));
+                let mut text = fl!(self.l10n, Labels::GameDrawn);
                 if let Some(reason) = reason {
                     text = format!("{text} — {reason}");
                 }
@@ -154,10 +146,7 @@ impl GameController {
             None => return,
         };
         self.result_shown = true;
-        let confirm = self.l10n.msg("game-new");
-        let replay = self.l10n.msg("game-replay");
-        let quit = self.l10n.msg("setup-quit");
-        let result = GameResult::new(&text, icon, &confirm, Some(&replay), &quit);
+        let result = GameResult::new(&text, icon, Labels::GameNew, Some(Labels::GameReplay), Labels::SetupQuit, self.l10n.clone());
         self.screen.push_overlay(&result.widget);
         self.result_widget = Some(result.widget);
     }
@@ -165,13 +154,13 @@ impl GameController {
     /// Status-line notice for a capture, shown on both sides:
     /// "{color} captures {piece} on {square}".
     pub(super) fn capture_notice(&self, mover: Side, victim: Piece, square: Square) -> String {
-        let color_key = mover.l10n_key();
-        let piece_key = victim.role.l10n_key();
-        let mut args = FluentArgs::new();
-        args.set("color", self.l10n.msg(color_key).to_string());
-        args.set("piece", self.l10n.msg(piece_key).to_string());
-        args.set("square", square.to_string());
-        self.l10n.msg_args("capture-notice", &args).to_string()
+        fl!(
+            self.l10n,
+            Labels::CaptureNotice,
+            color = fl!(self.l10n, mover),
+            piece = fl!(self.l10n, victim.role),
+            square = square.to_string()
+        )
     }
 
     /// Briefly flashes the rejected move's target square red - plus,
@@ -238,13 +227,12 @@ impl GameController {
     pub(super) fn show_draw_offer(&self, offerer: Side) {
         let responder = offerer.other();
         let facing_north = self.geometry.side_edge(responder) == TableEdge::North;
-        let mut args = FluentArgs::new();
-        args.set("side", self.l10n.msg(offerer.l10n_key()));
-        let heading = self.l10n.msg_args("game-draw-offer-prompt", &args);
+        let heading = fl!(self.l10n, Labels::GameDrawOfferPrompt, side = fl!(self.l10n, offerer));
         let card = ConfirmCard::new(
+            &self.l10n,
             &heading,
-            &self.l10n.msg("game-accept"),
-            &self.l10n.msg("game-decline"),
+            Labels::GameAccept,
+            Labels::GameDecline,
             facing_north,
             move || {
                 with_controller(|controller| {
@@ -259,7 +247,7 @@ impl GameController {
                 with_controller(|controller| {
                     let mut controller = controller.borrow_mut();
                     controller.session.decline_draw();
-                    controller.screen.show_message_for(offerer, &controller.l10n.msg("game-draw-declined"));
+                    controller.screen.show_message_for(offerer, &fl!(controller.l10n, Labels::GameDrawDeclined));
                     controller.pop_action_prompt();
                     controller.sync_scene();
                 });
@@ -273,9 +261,10 @@ impl GameController {
     pub(super) fn show_resign_confirm(&self, side: Side) {
         let facing_north = self.geometry.side_edge(side) == TableEdge::North;
         let card = ConfirmCard::new(
-            &self.l10n.msg("game-resign-prompt"),
-            &self.l10n.msg("game-resign"),
-            &self.l10n.msg("game-cancel"),
+            &self.l10n,
+            &fl!(self.l10n, Labels::GameResignPrompt),
+            Labels::GameResign,
+            Labels::GameCancel,
             facing_north,
             move || {
                 with_controller(|controller| {

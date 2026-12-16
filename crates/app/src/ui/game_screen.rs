@@ -1,16 +1,25 @@
+use glib::timeout_add_local_once;
+use gtk4::Label;
+use gtk4::Orientation;
+use gtk4::Overlay;
+use gtk4::Widget;
+use gtk4::prelude::*;
+use libadwaita as adw;
+use libadwaita::Banner;
+use libadwaita::ToastOverlay;
+use smearor_commons_i18n::fl;
+use smearor_wrot_rotation::RotationWidget;
+use smearor_wrot_rotation::SmearorRotation;
 use std::cell::Cell;
 use std::cell::RefCell;
 use std::rc::Rc;
-
-use gtk4::prelude::*;
-use libadwaita as adw;
-use smearor_wrot_rotation::RotationWidget;
-use smearor_wrot_rotation::SmearorRotation;
+use std::time::Duration;
 use tangibles_chess_config::GameConfig;
 use tangibles_chess_geometry::BoardOrientation;
 use tangibles_chess_material::Side;
 
 use crate::l10n::L10n;
+use crate::labels::Labels;
 use crate::ui::player_panel::PanelActions;
 use crate::ui::tabletop_surface::TabletopSurface;
 
@@ -18,16 +27,16 @@ use crate::ui::tabletop_surface::TabletopSurface;
 /// (promotion picker, board check, daemon banner, toasts).
 pub struct GameScreen {
     /// Root widget.
-    pub widget: adw::ToastOverlay,
+    pub widget: ToastOverlay,
     /// The rotatable surface (scene + panels + score sheets).
     pub surface: TabletopSurface,
     /// The outer rotation container.
     pub rotation: RotationWidget,
     /// Start-handshake overlay.
     /// Daemon status banner.
-    pub daemon_banner: adw::Banner,
+    pub daemon_banner: Banner,
     /// Overlay layer for pickers/dialogs.
-    overlay: gtk4::Overlay,
+    overlay: Overlay,
     /// Current snapped orientation.
     orientation: Cell<BoardOrientation>,
     /// White's status line (between board and controls).
@@ -44,7 +53,7 @@ const STATUS_MESSAGE_MS: u64 = 3000;
 /// messages that expire back to it.
 struct StatusLine {
     /// The label between board and controls.
-    label: gtk4::Label,
+    label: Label,
     /// Last persistent instruction, restored when a message expires.
     instruction: Rc<RefCell<String>>,
     /// Generation counter guarding the expiry timer.
@@ -53,7 +62,7 @@ struct StatusLine {
 
 impl StatusLine {
     /// A line backed by `label`.
-    fn new(label: gtk4::Label) -> Self {
+    fn new(label: Label) -> Self {
         Self {
             label,
             instruction: Rc::new(RefCell::new(String::new())),
@@ -76,7 +85,7 @@ impl StatusLine {
         let label = self.label.clone();
         let instruction = self.instruction.clone();
         let cell = self.seq.clone();
-        glib::timeout_add_local_once(std::time::Duration::from_millis(ms), move || {
+        timeout_add_local_once(Duration::from_millis(ms), move || {
             if cell.get() == seq {
                 label.set_text(&instruction.borrow());
             }
@@ -91,18 +100,18 @@ impl GameScreen {
         let rotation = RotationWidget::new(SmearorRotation::new(config.orientation.degrees() as f32));
         rotation.set_child(Some(&surface.widget));
 
-        let overlay = gtk4::Overlay::new();
+        let overlay = Overlay::new();
         overlay.set_child(Some(&rotation));
 
-        let daemon_banner = adw::Banner::new(&l10n.msg("daemon-offline"));
+        let daemon_banner = Banner::new(&fl!(l10n, Labels::DaemonOffline));
         daemon_banner.set_revealed(false);
 
-        let column = gtk4::Box::new(gtk4::Orientation::Vertical, 0);
+        let column = gtk4::Box::new(Orientation::Vertical, 0);
         column.append(&daemon_banner);
         column.append(&overlay);
         overlay.set_vexpand(true);
 
-        let widget = adw::ToastOverlay::new();
+        let widget = ToastOverlay::new();
         widget.set_child(Some(&column));
 
         let white_line = StatusLine::new(surface.white_status.clone());
@@ -113,7 +122,7 @@ impl GameScreen {
             rotation,
             daemon_banner,
             overlay,
-            orientation: std::cell::Cell::new(config.orientation),
+            orientation: Cell::new(config.orientation),
             white_line,
             black_line,
         }
@@ -173,12 +182,12 @@ impl GameScreen {
     }
 
     /// Adds a transient overlay (promotion picker etc.).
-    pub fn push_overlay(&self, widget: &gtk4::Widget) {
+    pub fn push_overlay(&self, widget: &Widget) {
         self.overlay.add_overlay(widget);
     }
 
     /// Removes an overlay.
-    pub fn pop_overlay(&self, widget: &gtk4::Widget) {
+    pub fn pop_overlay(&self, widget: &Widget) {
         self.overlay.remove_overlay(widget);
     }
 }

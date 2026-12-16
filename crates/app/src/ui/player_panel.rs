@@ -1,6 +1,14 @@
-use std::rc::Rc;
-
+use crate::labels::Labels;
+use gtk4::Align;
+use gtk4::Button;
+use gtk4::Image;
+use gtk4::Label;
+use gtk4::Orientation;
 use gtk4::prelude::*;
+use smearor_commons_i18n::HasL10nKey;
+use smearor_commons_i18n::L10nLoader;
+use smearor_commons_i18n::WidgetI18nExt;
+use std::rc::Rc;
 use tangibles_chess_icons::icon_names;
 use tangibles_chess_material::Side;
 
@@ -16,17 +24,17 @@ pub struct PlayerPanel {
     pub widget: gtk4::Box,
     /// Chess-clock display at the panel's right edge (FR-ENG-3);
     /// hidden for untimed games.
-    clock: gtk4::Label,
+    clock: Label,
     /// Undo button (sensitivity follows config + history).
-    undo: gtk4::Button,
+    undo: Button,
     /// Redo button (sensitivity follows the redo stack).
-    redo: gtk4::Button,
+    redo: Button,
     /// Draw button (hidden in replay mode).
-    draw: gtk4::Button,
+    draw: Button,
     /// Resign button (hidden in replay mode).
-    resign: gtk4::Button,
+    resign: Button,
     /// Exit-replay button (visible only in replay mode).
-    exit_replay: gtk4::Button,
+    exit_replay: Button,
 }
 
 /// Rendered icon size inside the square control buttons (px).
@@ -57,50 +65,50 @@ impl PlayerPanel {
     pub fn new(side: Side, actions: &PanelActions, l10n: &crate::l10n::L10n) -> Self {
         // The centered button row keeps the panel only as wide as its
         // controls instead of spilling past the screen edge.
-        let widget = gtk4::Box::new(gtk4::Orientation::Horizontal, 0);
+        let widget = gtk4::Box::new(Orientation::Horizontal, 0);
         widget.add_css_class("player-panel");
         widget.add_css_class(side.css_class());
-        widget.set_halign(gtk4::Align::Center);
+        widget.set_halign(Align::Center);
         widget.set_margin_start(24);
         widget.set_margin_end(24);
 
-        let buttons = gtk4::Box::new(gtk4::Orientation::Horizontal, 8);
-        let undo = Self::control_button(icon_names::TCH_UNDO_SYMBOLIC, &l10n.msg("game-undo"));
+        let buttons = gtk4::Box::new(Orientation::Horizontal, 8);
+        let undo = Self::control_button(l10n, icon_names::TCH_UNDO_SYMBOLIC, Labels::GameUndo);
         if let Some(on_undo) = &actions.on_undo {
             let on_undo = on_undo.clone();
             undo.connect_clicked(move |_| on_undo());
         }
-        let redo = Self::control_button(icon_names::TCH_REDO_SYMBOLIC, &l10n.msg("game-redo"));
+        let redo = Self::control_button(l10n, icon_names::TCH_REDO_SYMBOLIC, Labels::GameRedo);
         if let Some(on_redo) = &actions.on_redo {
             let on_redo = on_redo.clone();
             redo.connect_clicked(move |_| on_redo());
         }
-        let draw = Self::control_button(icon_names::TCH_HANDSHAKE_SYMBOLIC, &l10n.msg("game-offer-draw"));
+        let draw = Self::control_button(l10n, icon_names::TCH_HANDSHAKE_SYMBOLIC, Labels::GameOfferDraw);
         if let Some(on_draw) = &actions.on_draw {
             let on_draw = on_draw.clone();
             draw.connect_clicked(move |_| on_draw(side));
         }
-        let resign = Self::control_button(icon_names::TCH_FLAG_SYMBOLIC, &l10n.msg("game-resign"));
+        let resign = Self::control_button(l10n, icon_names::TCH_FLAG_SYMBOLIC, Labels::GameResign);
         if let Some(on_resign) = &actions.on_resign {
             let on_resign = on_resign.clone();
             resign.connect_clicked(move |_| on_resign(side));
         }
-        let rotate = Self::control_button(icon_names::TCH_ROTATE_CW_SYMBOLIC, &l10n.msg("game-rotate"));
+        let rotate = Self::control_button(l10n, icon_names::TCH_ROTATE_CW_SYMBOLIC, Labels::GameRotate);
         if let Some(on_rotate) = &actions.on_rotate {
             let on_rotate = on_rotate.clone();
             rotate.connect_clicked(move |_| on_rotate());
         }
-        let rotate_ccw = Self::control_button(icon_names::TCH_ROTATE_CCW_SYMBOLIC, &l10n.msg("game-rotate-ccw"));
+        let rotate_ccw = Self::control_button(l10n, icon_names::TCH_ROTATE_CCW_SYMBOLIC, Labels::GameRotateCcw);
         if let Some(on_rotate_ccw) = &actions.on_rotate_ccw {
             let on_rotate_ccw = on_rotate_ccw.clone();
             rotate_ccw.connect_clicked(move |_| on_rotate_ccw());
         }
         // Back to the setup dialog; the running game stays alive in the
         // window's stack.
-        let menu = Self::control_button(icon_names::TCH_SETTINGS_SYMBOLIC, &l10n.msg("game-menu"));
+        let menu = Self::control_button(l10n, icon_names::TCH_SETTINGS_SYMBOLIC, Labels::GameMenu);
         menu.set_action_name(Some("win.new-game"));
         // Exits replay mode; hidden until a replay starts.
-        let exit_replay = Self::control_button(icon_names::TCH_LOG_OUT_SYMBOLIC, &l10n.msg("game-exit-replay"));
+        let exit_replay = Self::control_button(l10n, icon_names::TCH_LOG_OUT_SYMBOLIC, Labels::GameExitReplay);
         exit_replay.set_visible(false);
         if let Some(on_exit_replay) = &actions.on_exit_replay {
             let on_exit_replay = on_exit_replay.clone();
@@ -117,13 +125,13 @@ impl PlayerPanel {
 
         // The clock sits inside the button row so it can never overlap
         // the controls; hidden entirely for untimed games.
-        let clock = gtk4::Label::new(None);
+        let clock = Label::new(None);
         clock.add_css_class("clock-label");
-        clock.set_valign(gtk4::Align::Center);
+        clock.set_valign(Align::Center);
         clock.set_visible(false);
         buttons.append(&clock);
 
-        buttons.set_halign(gtk4::Align::Center);
+        buttons.set_halign(Align::Center);
         widget.append(&buttons);
 
         Self {
@@ -142,13 +150,13 @@ impl PlayerPanel {
     /// The button's edge length comes from the `control-button` CSS class;
     /// `valign: Center` keeps it square when the edge row is taller than
     /// the button itself.
-    fn control_button(icon_name: &str, tooltip: &str) -> gtk4::Button {
-        let icon = gtk4::Image::from_icon_name(icon_name);
+    fn control_button(l10n: impl L10nLoader, icon_name: &str, tooltip: impl HasL10nKey) -> Button {
+        let icon = Image::from_icon_name(icon_name);
         icon.set_pixel_size(CONTROL_ICON_SIZE);
-        let button = gtk4::Button::builder().child(&icon).build();
+        let button = Button::builder().child(&icon).build();
         button.add_css_class("control-button");
-        button.set_tooltip_text(Some(tooltip));
-        button.set_valign(gtk4::Align::Center);
+        button.set_tooltip_i18n(l10n, tooltip);
+        button.set_valign(Align::Center);
         button
     }
 

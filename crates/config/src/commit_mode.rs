@@ -1,5 +1,6 @@
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_i18n::HasL10nKey;
 
 /// When a tangible move is committed to the game.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -12,4 +13,13 @@ pub enum CommitMode {
     /// their `btn-*` confirm zone - the physical clock press
     /// (tournament-style play, allows in-air corrections).
     OnConfirmZone,
+}
+
+impl HasL10nKey for CommitMode {
+    fn l10n_key(&self) -> &str {
+        match self {
+            Self::OnPlace => "setup-commit-place",
+            Self::OnConfirmZone => "setup-commit-zone",
+        }
+    }
 }

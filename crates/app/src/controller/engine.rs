@@ -9,6 +9,7 @@ use gtk4::glib;
 use gtk4::glib::ControlFlow;
 use shakmaty::Chess;
 use shakmaty::Move;
+use smearor_commons_i18n::fl;
 use tangibles_chess_config::OpponentKind;
 use tangibles_chess_engine::ChessEngine;
 use tangibles_chess_engine::EngineClient;
@@ -21,6 +22,7 @@ use tracing::warn;
 
 use super::game_controller::GameController;
 use super::registry::with_controller;
+use crate::labels::Labels;
 use crate::playable::Playable;
 
 /// Fixed search depth for the engine opponent (B2 baseline).
@@ -105,7 +107,7 @@ impl GameController {
         }
         self.engine_thinking = true;
         self.engine_pending_fen = Some(fen);
-        self.screen.set_instruction(turn, &self.l10n.msg("engine-thinking"));
+        self.screen.set_instruction(turn, &fl!(self.l10n, Labels::EngineThinking));
     }
 
     /// Polls the engine reply channel on the GTK main loop. Stale
@@ -139,7 +141,7 @@ impl GameController {
                         controller.engine_tx = None;
                         controller.engine_rx = None;
                         controller.engine_pending_fen = None;
-                        controller.screen.show_message(&controller.l10n.msg("engine-unavailable"));
+                        controller.screen.show_message(&fl!(controller.l10n, Labels::EngineUnavailable));
                     }
                 }
             });

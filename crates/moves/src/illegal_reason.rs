@@ -3,6 +3,7 @@
 use crate::GamePhase;
 use crate::MoveRequest;
 use crate::PlayRejection;
+use smearor_commons_i18n::HasL10nKey;
 
 /// The reason a [`crate::MoveRequest`] did not apply.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -36,6 +37,16 @@ impl std::fmt::Display for IllegalReason {
             Self::NotLegal(request) => write!(f, "{}-{} is not a legal move", request.from, request.to),
             Self::BadPromotion => f.write_str("no matching move for the given promotion"),
             Self::PlayRejected(err) => write!(f, "{err}"),
+        }
+    }
+}
+impl HasL10nKey for IllegalReason {
+    fn l10n_key(&self) -> &str {
+        match self {
+            Self::WrongPhase(_) => "illegal-wrong-phase",
+            Self::NotLegal(_) => "illegal-not-legal",
+            Self::BadPromotion => "illegal-bad-promotion",
+            Self::PlayRejected(_) => "illegal-play-rejected",
         }
     }
 }

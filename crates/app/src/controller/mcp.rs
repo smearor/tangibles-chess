@@ -13,6 +13,7 @@ use gtk4::prelude::WidgetExt;
 use libadwaita as adw;
 use shakmaty::Position;
 use shakmaty::uci::UciMove;
+use smearor_commons_i18n::fl;
 use std::cell::RefCell;
 use std::net::SocketAddr;
 use tangibles_chess_material::Role;
@@ -39,6 +40,7 @@ use tracing::info;
 
 use super::game_controller::GameController;
 use super::registry::with_controller;
+use crate::labels::Labels;
 use crate::playable::Playable;
 
 thread_local! {
@@ -211,7 +213,7 @@ impl GameController {
         let path = dir.join(format!("screenshot-{stamp}.png"));
         if std::fs::write(&path, texture.save_to_png_bytes().as_ref()).is_ok() {
             info!("screenshot saved to {}", path.display());
-            self.screen.show_message(&self.l10n.msg("game-screenshot-saved"));
+            self.screen.show_message(&fl!(self.l10n, Labels::GameScreenshotSaved));
         }
     }
 
