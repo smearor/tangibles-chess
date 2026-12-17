@@ -46,6 +46,8 @@ cairo-rs = "0.22"
 gdk4 = "0.11"
 smearor-wrot-rotation = "0.2"
 # smearor commons (local path until published)
+rodio = "0.23.0"
+smearor-commons-audio = { git = "https://github.com/smearor/smearor-commons.git", features = ["rodio"] }
 smearor-commons-color = { git = "https://github.com/smearor/smearor-commons.git", features = ["cairo"] }
 smearor-commons-geometry = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-commons-i18n = { git = "https://github.com/smearor/smearor-commons.git" }
@@ -77,3 +79,21 @@ opt-level = 3
 lto = true
 strip = "symbols"
 
+[patch."https://github.com/smearor/smearor-commons.git"]
+smearor-commons-animation = { path = "../smearor-commons/crates/animation" }
+smearor-commons-audio = { path = "../smearor-commons/crates/audio" }
+smearor-commons-buffer = { path = "../smearor-commons/crates/buffer" }
+smearor-commons-color = { path = "../smearor-commons/crates/color" }
+smearor-commons-daemon = { path = "../smearor-commons/crates/daemon" }
+smearor-commons-drawing = { path = "../smearor-commons/crates/drawing" }
+smearor-commons-font = { path = "../smearor-commons/crates/font" }
+smearor-commons-fx = { path = "../smearor-commons/crates/fx" }
+smearor-commons-geometry = { path = "../smearor-commons/crates/geometry" }
+smearor-commons-i18n = { path = "../smearor-commons/crates/i18n" }
+smearor-commons-input = { path = "../smearor-commons/crates/input" }
+smearor-commons-layer = { path = "../smearor-commons/crates/layer" }
+smearor-commons-layout = { path = "../smearor-commons/crates/layout" }
+smearor-commons-noise = { path = "../smearor-commons/crates/noise" }
+smearor-commons-physics = { path = "../smearor-commons/crates/physics" }
+smearor-commons-timing = { path = "../smearor-commons/crates/timing" }
+smearor-commons-xdg = { path = "../smearor-commons/crates/xdg" }
