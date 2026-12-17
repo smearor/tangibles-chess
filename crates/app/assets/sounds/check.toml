@@ -1,0 +1,16 @@
+name = "check"
+description = "The opponent's king is in check - double ping"
+gain = 0.5
+
+[[notes]]
+wave = "sine"
+freq = 880.0
+length_ms = 55
+decay_ms = 45
+
+[[notes]]
+wave = "sine"
+freq = 880.0
+length_ms = 55
+decay_ms = 45
+delay_ms = 110

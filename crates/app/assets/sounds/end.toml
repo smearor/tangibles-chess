@@ -1,0 +1,23 @@
+name = "end"
+description = "The game ended - three-note rise"
+gain = 0.45
+
+[[notes]]
+wave = "sine"
+freq = 659.0
+length_ms = 90
+decay_ms = 60
+
+[[notes]]
+wave = "sine"
+freq = 880.0
+length_ms = 90
+decay_ms = 60
+delay_ms = 100
+
+[[notes]]
+wave = "sine"
+freq = 988.0
+length_ms = 140
+decay_ms = 60
+delay_ms = 200

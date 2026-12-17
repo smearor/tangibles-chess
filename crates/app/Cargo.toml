@@ -42,7 +42,6 @@ glib.workspace = true
 cairo-rs.workspace = true
 gdk4.workspace = true
 smearor-wrot-rotation.workspace = true
-rodio.workspace = true
 smearor-commons-audio.workspace = true
 smearor-commons-color.workspace = true
 smearor-commons-geometry = { workspace = true, features = ["gtk4"] }

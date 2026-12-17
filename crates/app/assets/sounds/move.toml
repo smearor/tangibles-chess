@@ -1,0 +1,9 @@
+name = "move"
+description = "A piece was moved - short soft thock"
+gain = 0.5
+
+[[notes]]
+wave = "sine"
+freq = 220.0
+length_ms = 45
+decay_ms = 40

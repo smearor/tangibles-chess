@@ -1,8 +1,8 @@
 //! Named game sound effects.
 
 /// A named game sound effect - the `Display` name is the asset
-/// stem (`"check"` → `sounds/check.ogg`) `Cue::load` resolves once
-/// the M3 sample files land.
+/// stem (`"check"` → `assets/sounds/check.toml` or `check.ogg`)
+/// `Sound::load` resolves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SoundEffect {
     /// A piece was moved.

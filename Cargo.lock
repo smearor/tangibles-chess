@@ -3310,6 +3310,9 @@ name = "smearor-commons-audio"
 version = "0.1.0"
 dependencies = [
  "rodio",
+ "serde",
+ "smearor-commons-noise",
+ "toml",
  "tracing",
 ]
 
@@ -3349,6 +3352,14 @@ dependencies = [
  "smearor-commons-animation",
  "smearor-commons-geometry",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "smearor-commons-noise"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "smearor-commons-geometry",
 ]
 
 [[package]]
@@ -3739,7 +3750,6 @@ dependencies = [
  "glib",
  "gtk4",
  "libadwaita",
- "rodio",
  "serde",
  "serde_json",
  "shakmaty",
@@ -4885,10 +4895,6 @@ version = "0.1.0"
 
 [[patch.unused]]
 name = "smearor-commons-layer"
-version = "0.1.0"
-
-[[patch.unused]]
-name = "smearor-commons-noise"
 version = "0.1.0"
 
 [[patch.unused]]

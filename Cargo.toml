@@ -46,8 +46,7 @@ cairo-rs = "0.22"
 gdk4 = "0.11"
 smearor-wrot-rotation = "0.2"
 # smearor commons (local path until published)
-rodio = "0.23.0"
-smearor-commons-audio = { git = "https://github.com/smearor/smearor-commons.git", features = ["rodio"] }
+smearor-commons-audio = { git = "https://github.com/smearor/smearor-commons.git", features = ["toml"] }
 smearor-commons-color = { git = "https://github.com/smearor/smearor-commons.git", features = ["cairo"] }
 smearor-commons-geometry = { git = "https://github.com/smearor/smearor-commons.git" }
 smearor-commons-i18n = { git = "https://github.com/smearor/smearor-commons.git" }

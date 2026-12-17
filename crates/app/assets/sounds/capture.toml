@@ -1,0 +1,10 @@
+name = "capture"
+description = "A piece was captured - heavier chip hit, pitch varied per play"
+gain = 0.6
+
+[[notes]]
+wave = "square"
+freq = { min = 145.0, max = 175.0 }
+length_ms = 60
+decay_ms = 50
+slide = 4.0
