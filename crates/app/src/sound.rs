@@ -8,6 +8,7 @@
 
 use crate::sound_effect::SoundEffect;
 use smearor_commons_audio::AudioSink;
+use smearor_commons_audio::Gain;
 use smearor_commons_audio::Sound;
 use std::cell::Cell;
 
@@ -58,7 +59,7 @@ impl SoundPlayer {
             return;
         }
         if let Some(sound) = &self.sounds[effect as usize] {
-            sound.play(sink, 1.0);
+            sound.play(sink, Gain::ONE);
         }
     }
 }
